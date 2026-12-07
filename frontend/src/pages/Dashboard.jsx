@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import API_URL from '../config'
 import Icon from '../components/ui/Icon'
-import { MoodFace, MOOD_LABELS } from '../components/ui/Brand'
+import { Horizon, MoodFace, MOOD_LABELS } from '../components/ui/Brand'
 
 const HERO_SLIDES = [
   {
@@ -13,8 +13,7 @@ const HERO_SLIDES = [
     desc: 'Accessible mental health guidance, daily mood tracking, and confidential campus care built to support students through every semester.',
     ctaLabel: 'CHECK IN YOUR MOOD',
     ctaPath: '/mood',
-    image: '/images/hero-slide-1.jpg',
-    imageAlt: 'Student peacefully journaling on a lush sunlit green university campus walkway'
+    tone: 'dawn'
   },
   {
     id: 'calm-and-balance',
@@ -24,8 +23,7 @@ const HERO_SLIDES = [
     ctaLabel: 'EXPLORE RELAXING GAMES',
     ctaPath: '/mood',
     ctaState: { tab: 'log', scrollTo: 'sec-3d' },
-    image: '/images/hero-slide-2.jpg',
-    imageAlt: 'Tranquil misty green highland lake and wooden dock at sunrise'
+    tone: 'breeze'
   },
   {
     id: 'confidential-support',
@@ -34,8 +32,7 @@ const HERO_SLIDES = [
     desc: 'Speak openly with Aura AI any time of day or schedule free, private 1-on-1 consultations with certified university counselors.',
     ctaLabel: 'TALK TO AURA AI',
     ctaPath: '/chat',
-    image: '/images/hero-slide-3.jpg',
-    imageAlt: 'Warm sunlit campus wellness lounge with counselor and student in supportive conversation'
+    tone: 'warmth'
   }
 ]
 
@@ -268,48 +265,59 @@ export default function Dashboard() {
           overflow-x: clip;
         }
 
-        /* ----------------- 1. Full-Bleed Edge-to-Edge Hero Carousel ----------------- */
+        /* ----------------- 1. Full-Bleed Edge-to-Edge Sun & Moon Hero Carousel ----------------- */
         .ms-hero-slider {
           position: relative;
           width: 100%;
-          min-height: clamp(460px, 68vh, 650px);
+          min-height: clamp(460px, 66vh, 620px);
           display: flex;
           align-items: center;
           overflow: hidden;
-          background: #081c18;
+          background: var(--scene-sky-1);
+          border-bottom: 1px solid var(--line);
           isolation: isolate;
         }
         .ms-hero-bg-layer {
           position: absolute;
           inset: 0;
           z-index: 0;
+          pointer-events: none;
         }
-        .ms-hero-slide-img {
-          position: absolute;
-          inset: 0;
+        .ms-hero-bg-layer .scene {
           width: 100%;
           height: 100%;
-          object-fit: cover;
-          object-position: 65% center;
-          opacity: 0;
-          transform: scale(1.06);
-          transition: opacity 0.85s ease, transform 6.5s ease-out;
-          will-change: opacity, transform;
+          display: block;
         }
-        .ms-hero-slide-img.is-active {
+        .ms-hero-atmosphere {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          pointer-events: none;
+          opacity: 0;
+          transition: opacity 0.8s ease;
+        }
+        .ms-hero-atmosphere.is-active {
           opacity: 1;
-          transform: scale(1);
+        }
+        .ms-hero-atmosphere--dawn {
+          background: radial-gradient(560px 380px at 72% 42%, color-mix(in srgb, var(--scene-glow) 50%, transparent), transparent 72%);
+        }
+        .ms-hero-atmosphere--breeze {
+          background: radial-gradient(640px 420px at 74% 40%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 74%);
+        }
+        .ms-hero-atmosphere--warmth {
+          background: radial-gradient(620px 400px at 70% 42%, color-mix(in srgb, var(--sun) 20%, transparent), transparent 74%);
         }
         .ms-hero-scrim {
           position: absolute;
           inset: 0;
-          z-index: 1;
+          z-index: 2;
           background: linear-gradient(
             95deg,
-            rgba(5, 22, 19, 0.84) 0%,
-            rgba(5, 22, 19, 0.62) 38%,
-            rgba(5, 22, 19, 0.24) 68%,
-            rgba(5, 22, 19, 0.08) 100%
+            color-mix(in srgb, var(--scene-sky-1) 88%, var(--surface)) 0%,
+            color-mix(in srgb, var(--scene-sky-1) 68%, transparent) 42%,
+            color-mix(in srgb, var(--scene-sky-1) 20%, transparent) 66%,
+            transparent 86%
           );
           pointer-events: none;
         }
@@ -330,16 +338,16 @@ export default function Dashboard() {
           padding: 0;
           border: none;
           border-radius: 2px;
-          background: rgba(255, 255, 255, 0.42);
+          background: color-mix(in srgb, var(--ink) 24%, transparent);
           cursor: pointer;
           transition: width 0.3s ease, background-color 0.3s ease;
         }
         .ms-hero-ind-btn:hover {
-          background: rgba(255, 255, 255, 0.78);
+          background: color-mix(in srgb, var(--ink) 52%, transparent);
         }
         .ms-hero-ind-btn.is-active {
           width: 52px;
-          background: #ffffff;
+          background: var(--primary);
         }
 
         /* Centered content container inside full-bleed hero */
@@ -356,9 +364,9 @@ export default function Dashboard() {
         /* Left vertical accent bar + typography stack */
         .ms-hero-copy {
           position: relative;
-          border-left: 4px solid #14b8a6;
+          border-left: 4px solid var(--primary);
           padding: 6px 0 8px clamp(20px, 2.6vw, 32px);
-          max-width: 660px;
+          max-width: 650px;
           animation: msHeroTextIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes msHeroTextIn {
@@ -373,27 +381,25 @@ export default function Dashboard() {
           font-weight: 800;
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          color: rgba(255, 255, 255, 0.92);
+          color: var(--primary-ink);
           margin: 0 0 14px;
-          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
         }
         .ms-hero-greeting-dot {
-          width: 6px;
-          height: 6px;
+          width: 7px;
+          height: 7px;
           border-radius: 50%;
-          background: #2dd4bf;
+          background: var(--primary);
           display: inline-block;
         }
         .ms-hero-headline {
           margin: 0 0 18px;
           font-family: var(--font-body), 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-          font-size: clamp(32px, 4.9vw, 64px);
+          font-size: clamp(32px, 4.9vw, 62px);
           font-weight: 900;
-          line-height: 1.02;
+          line-height: 1.04;
           letter-spacing: -0.02em;
           text-transform: uppercase;
-          color: #ffffff;
-          text-shadow: 0 6px 26px rgba(0, 0, 0, 0.38);
+          color: var(--ink);
           font-variation-settings: normal;
         }
         .ms-hero-headline-line {
@@ -402,11 +408,10 @@ export default function Dashboard() {
         .ms-hero-desc {
           margin: 0 0 28px;
           font-size: clamp(14.5px, 1.25vw, 17px);
-          line-height: 1.6;
-          color: rgba(248, 250, 252, 0.92);
+          line-height: 1.62;
+          color: var(--ink-2);
           max-width: 530px;
-          font-weight: 450;
-          text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+          font-weight: 500;
         }
         .ms-hero-cta-row {
           display: flex;
@@ -420,24 +425,24 @@ export default function Dashboard() {
           justify-content: center;
           gap: 12px;
           padding: 15px 28px;
-          border-radius: 4px;
+          border-radius: 6px;
           border: none;
-          background: #0f766e;
-          color: #ffffff;
+          background: var(--primary-fill);
+          color: var(--on-primary);
           font-family: var(--font-body), system-ui, sans-serif;
           font-size: 12.5px;
           font-weight: 800;
           letter-spacing: 0.1em;
           text-transform: uppercase;
           cursor: pointer;
-          box-shadow: 0 12px 28px -6px rgba(15, 118, 110, 0.55);
+          box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--primary) 45%, transparent);
           transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
           touch-action: manipulation;
         }
         .ms-hero-cta:hover {
-          background: #0d9488;
+          filter: brightness(1.06);
           transform: translateY(-2px);
-          box-shadow: 0 16px 32px -6px rgba(13, 148, 136, 0.65);
+          box-shadow: 0 14px 30px -6px color-mix(in srgb, var(--primary) 55%, transparent);
         }
         .ms-hero-cta:active {
           transform: translateY(0);
@@ -448,23 +453,24 @@ export default function Dashboard() {
           justify-content: center;
           gap: 8px;
           padding: 14px 22px;
-          border-radius: 4px;
-          border: 1.5px solid rgba(255, 255, 255, 0.55);
-          background: rgba(8, 28, 24, 0.38);
-          backdrop-filter: blur(8px);
-          -webkit-backdrop-filter: blur(8px);
-          color: #ffffff;
+          border-radius: 6px;
+          border: 1.5px solid var(--line-strong);
+          background: color-mix(in srgb, var(--surface) 76%, transparent);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          color: var(--ink);
           font-size: 12px;
           font-weight: 750;
           letter-spacing: 0.08em;
           text-transform: uppercase;
           cursor: pointer;
-          transition: background-color 0.2s ease, border-color 0.2s ease;
+          transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
           touch-action: manipulation;
         }
         .ms-hero-cta-secondary:hover {
-          background: rgba(255, 255, 255, 0.16);
-          border-color: #ffffff;
+          background: var(--surface);
+          border-color: var(--primary);
+          transform: translateY(-2px);
         }
 
         /* Left & Right Edge Arrow Controls (Matching CEYPETCO rectangular tabs) */
@@ -476,22 +482,22 @@ export default function Dashboard() {
           width: 44px;
           height: 52px;
           border: none;
-          background: #0f766e;
-          color: #ffffff;
+          background: var(--primary-fill);
+          color: var(--on-primary);
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: background-color 0.2s ease, width 0.2s ease;
-          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+          transition: filter 0.2s ease, width 0.2s ease;
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
           touch-action: manipulation;
         }
         .ms-hero-arrow:hover {
-          background: #0d9488;
+          filter: brightness(1.08);
           width: 50px;
         }
         .ms-hero-arrow:active {
-          background: #115e59;
+          filter: brightness(0.95);
         }
         .ms-hero-arrow-prev {
           left: 0;
@@ -1037,22 +1043,20 @@ export default function Dashboard() {
 
         @media (max-width: 640px) {
           .ms-hero-slider {
-            min-height: 450px;
+            min-height: 490px;
             align-items: flex-end;
-          }
-          .ms-hero-slide-img {
-            object-position: 70% center;
           }
           .ms-hero-scrim {
             background: linear-gradient(
               180deg,
-              rgba(5, 22, 19, 0.35) 0%,
-              rgba(5, 22, 19, 0.72) 48%,
-              rgba(5, 22, 19, 0.90) 100%
+              transparent 0%,
+              color-mix(in srgb, var(--scene-sky-1) 24%, transparent) 32%,
+              color-mix(in srgb, var(--scene-sky-1) 80%, var(--surface)) 58%,
+              color-mix(in srgb, var(--scene-sky-1) 92%, var(--surface)) 100%
             );
           }
           .ms-hero-container {
-            padding: 44px 20px 76px;
+            padding: 96px 20px 76px;
           }
           .ms-hero-copy {
             border-left-width: 3.5px;
@@ -1159,7 +1163,7 @@ export default function Dashboard() {
         }
       `}</style>
 
-      {/* ----------------- 1. Full-Bleed Edge-to-Edge Hero Banner Carousel ----------------- */}
+      {/* ----------------- 1. Full-Bleed Edge-to-Edge Sun & Moon Hero Carousel ----------------- */}
       <section
         className="ms-hero-slider"
         aria-roledescription="carousel"
@@ -1169,21 +1173,21 @@ export default function Dashboard() {
         onTouchStart={handleHeroTouchStart}
         onTouchEnd={handleHeroTouchEnd}
       >
-        {/* Photographic Background Slides */}
+        {/* Theme-Aware Sun (Daybreak) & Moon (Night) Horizon Landscape */}
         <div className="ms-hero-bg-layer" aria-hidden="true">
-          {HERO_SLIDES.map((slide, idx) => (
-            <img
-              key={slide.id}
-              src={slide.image}
-              alt={slide.imageAlt}
-              className={`ms-hero-slide-img ${idx === heroIdx ? 'is-active' : ''}`}
-              loading={idx === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-            />
-          ))}
+          <Horizon />
         </div>
 
-        {/* Editorial Readability Gradient Overlay */}
+        {/* Slide-Specific Atmospheric Accent Glow */}
+        {HERO_SLIDES.map((slide, idx) => (
+          <div
+            key={slide.id}
+            aria-hidden="true"
+            className={`ms-hero-atmosphere ms-hero-atmosphere--${slide.tone} ${idx === heroIdx ? 'is-active' : ''}`}
+          />
+        ))}
+
+        {/* Theme-Aware Readability Contrast Overlay */}
         <div className="ms-hero-scrim" aria-hidden="true" />
 
         {/* Top-Right Slide Indicator Bars */}
