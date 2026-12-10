@@ -510,6 +510,7 @@ export default function Navbar() {
           cursor: pointer;
           font-family: inherit;
           max-width: 215px;
+          overflow: hidden;
           transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
         }
         .ms-user-trigger:hover {
@@ -521,7 +522,8 @@ export default function Navbar() {
           font-size: 13px;
           font-weight: 700;
           color: var(--ink);
-          max-width: 92px;
+          min-width: 0;
+          max-width: 90px;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -535,6 +537,7 @@ export default function Navbar() {
           color: var(--primary-ink);
           text-transform: capitalize;
           white-space: nowrap;
+          flex-shrink: 0;
         }
 
         /* User Profile Dropdown */

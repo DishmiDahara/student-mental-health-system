@@ -613,7 +613,6 @@ export default function Dashboard() {
           border-radius: 20px;
           background: var(--surface);
           border: 1px solid var(--line);
-          border-left: 4px solid var(--primary);
           box-shadow: var(--shadow-sm);
           position: relative;
         }
@@ -623,6 +622,8 @@ export default function Dashboard() {
           display: flex;
           flex-direction: column;
           gap: 8px;
+          padding-left: 16px;
+          border-left: 3.5px solid var(--primary);
         }
         .cey-reminder-meta {
           display: flex;
@@ -1084,7 +1085,7 @@ export default function Dashboard() {
       >
         {/* Theme-Aware Sun (Daybreak) & Moon (Night) Horizon Landscape */}
         <div className="ms-hero-bg-layer" aria-hidden="true">
-          <Horizon />
+          <Horizon variant="hero" />
         </div>
 
         {/* Slide-Specific Atmospheric Accent Glow */}

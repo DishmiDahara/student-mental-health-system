@@ -20,8 +20,68 @@ export function Logo({ size = 40, className = '' }) {
 }
 
 /** Theme-aware landscape: a dawn by day, a moonlit night in dark mode. */
-export function Horizon({ className = '', style }) {
+export function Horizon({ className = '', style, variant = 'default' }) {
   const id = useId().replace(/:/g, '')
+
+  if (variant === 'hero') {
+    const heroStars = [
+      [80, 46, 1.8], [190, 28, 1.4], [310, 62, 2], [440, 34, 1.5], [560, 74, 1.8],
+      [690, 26, 2.1], [810, 58, 1.6], [930, 30, 2], [1040, 68, 1.5], [1160, 40, 1.8],
+      [1230, 82, 1.4], [250, 102, 1.4], [740, 96, 1.6], [1090, 94, 1.5]
+    ]
+    return (
+      <svg
+        className={`scene scene-hero ${className}`}
+        style={style}
+        viewBox="0 0 1280 400"
+        preserveAspectRatio="xMaxYMid slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient id={`sky${id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style={{ stopColor: 'var(--scene-sky-1)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--scene-sky-2)' }} />
+          </linearGradient>
+          <radialGradient id={`glow${id}`}>
+            <stop offset="0" style={{ stopColor: 'var(--scene-glow)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--scene-glow)', stopOpacity: 0 }} />
+          </radialGradient>
+        </defs>
+        <rect width="1280" height="400" fill={`url(#sky${id})`} />
+        <g style={{ opacity: 'var(--scene-stars)', transition: 'opacity .4s' }}>
+          {heroStars.map(([x, y, r], i) => (
+            <circle key={i} className="star" cx={x} cy={y} r={r} fill="#eaf3ef" />
+          ))}
+        </g>
+        <g className="sun-group">
+          <circle className="sun-glow" cx="1020" cy="170" r="185" fill={`url(#glow${id})`} />
+          <circle className="orb sun-orb" cx="1020" cy="170" r="56" style={{ fill: 'var(--scene-orb)' }} />
+        </g>
+        <g className="cloud" style={{ opacity: 'var(--scene-cloud)' }}>
+          <ellipse cx="780" cy="72" rx="68" ry="16" fill="#fff" fillOpacity="0.65" />
+          <ellipse cx="822" cy="59" rx="40" ry="14" fill="#fff" fillOpacity="0.65" />
+        </g>
+        <g className="cloud cloud-2" style={{ opacity: 'var(--scene-cloud)' }}>
+          <ellipse cx="1140" cy="104" rx="54" ry="13" fill="#fff" fillOpacity="0.55" />
+          <ellipse cx="1174" cy="92" rx="32" ry="11" fill="#fff" fillOpacity="0.55" />
+        </g>
+        <path d="M0 248c140-32 280-36 420-12s270 16 420-16 290-30 440-4v184H0z" style={{ fill: 'var(--scene-h1)' }} />
+        <path d="M0 286c160-40 310-42 460-18s280 14 430-18 260-20 390 2v150H0z" style={{ fill: 'var(--scene-h2)' }} />
+        <path d="M0 328c160-28 310-32 470-10s300 12 450-12 240-8 360 6v106H0z" style={{ fill: 'var(--scene-h3)' }} />
+        <path d="M0 364c180-18 350-22 520-6s330 8 480-6 190-6 280 2v52H0z" style={{ fill: 'var(--scene-h4)' }} />
+        <g style={{ fill: 'var(--scene-h4)' }}>
+          <path d="M890 362c0-24 4-40 9-54 5 14 9 30 9 54z" />
+          <path d="M912 364c0-16 3-28 6-38 4 10 6 22 6 38z" />
+        </g>
+        <g className="birds-group" fill="none" stroke="#ffffff" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" style={{ opacity: 'var(--scene-cloud)', transition: 'opacity .4s' }}>
+          <path d="M1070 138q8-8 16 0 8-8 16 0" />
+          <path d="M1110 116q6-6 12 0 6-6 12 0" />
+        </g>
+      </svg>
+    )
+  }
+
   const stars = [
     [70, 60, 2], [150, 32, 1.6], [250, 78, 2.2], [340, 40, 1.5], [430, 92, 1.8], [520, 30, 2],
     [610, 70, 1.6], [690, 38, 2.2], [760, 96, 1.5], [200, 120, 1.4], [560, 118, 1.7], [95, 108, 1.6]
