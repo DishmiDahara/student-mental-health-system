@@ -1375,8 +1375,8 @@ button.notice:hover { transform: translateY(-2px); box-shadow: var(--shadow-md);
 /* ---------- Mood Tracker Layout ---------- */
 .mood-log-grid {
   display: grid;
-  grid-template-columns: 460px minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
   width: 100%;
 }

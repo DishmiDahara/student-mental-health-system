@@ -7,31 +7,30 @@ import { Horizon, MoodFace, MOOD_LABELS } from '../components/ui/Brand'
 
 const HERO_SLIDES = [
   {
-    id: 'wellness-in-motion',
-    kicker: 'WELLNESS IN MOTION',
-    headline: ['SUPPORTING MINDS', 'EMPOWERING EVERY', 'STUDENT'],
-    desc: 'Accessible mental health guidance, daily mood tracking, and confidential campus care built to support students through every semester.',
-    ctaLabel: 'CHECK IN YOUR MOOD',
-    ctaPath: '/mood',
+    id: 'guided-care',
+    kicker: '24/7 Campus Support',
+    headline: ['Guided Care,', 'Connecting You With Support'],
+    desc: 'Speak openly with Aura AI any time of day or schedule free, private 1-on-1 consultations with certified university counselors.',
+    primaryCta: { label: 'Talk to Aura AI', icon: 'feather', path: '/chat' },
+    secondaryCta: { label: 'Book Counselor', icon: 'calendar', path: '/booking' },
     tone: 'dawn'
   },
   {
-    id: 'calm-and-balance',
-    kicker: 'DAILY CALM & CLARITY',
-    headline: ['FIND YOUR CALM', 'RESTORE DAILY', 'BALANCE'],
-    desc: 'Unwind with 65+ ad-free in-app relaxing games, 3D grounding spaces, and guided breathing routines whenever academic stress builds up.',
-    ctaLabel: 'EXPLORE RELAXING GAMES',
-    ctaPath: '/mood',
-    ctaState: { tab: 'log', scrollTo: 'sec-3d' },
+    id: 'wellness-in-motion',
+    kicker: 'Daily Wellbeing Check-In',
+    headline: ['Supporting Minds,', 'Empowering Every Student'],
+    desc: 'Notice how you feel with gentle daily reflections, emotional trend insights, and personalized guidance built for university life.',
+    primaryCta: { label: 'Check In Your Mood', icon: 'smile', path: '/mood' },
+    secondaryCta: { label: 'Talk to Aura AI', icon: 'feather', path: '/chat' },
     tone: 'breeze'
   },
   {
-    id: 'confidential-support',
-    kicker: '24/7 CAMPUS SUPPORT',
-    headline: ['GUIDED CARE', 'CONNECTING YOU', 'WITH SUPPORT'],
-    desc: 'Speak openly with Aura AI any time of day or schedule free, private 1-on-1 consultations with certified university counselors.',
-    ctaLabel: 'TALK TO AURA AI',
-    ctaPath: '/chat',
+    id: 'calm-and-balance',
+    kicker: 'Calm & Restoration',
+    headline: ['Mindful Coping Tools,', 'Restore Daily Balance'],
+    desc: 'Unwind with 65+ ad-free in-app relaxing games, soothing soundscapes, and guided breathing whenever study stress builds up.',
+    primaryCta: { label: 'Explore Coping Games', icon: 'award', path: '/mood', state: { tab: 'log', scrollTo: 'sec-3d' } },
+    secondaryCta: { label: 'Book Counselor', icon: 'calendar', path: '/booking' },
     tone: 'warmth'
   }
 ]
@@ -158,8 +157,6 @@ export default function Dashboard() {
   useEffect(() => {
     if (!breathingActive) {
       clearInterval(breathingTimerRef.current)
-      setBreathingPhase('Inhale')
-      setBreathingSeconds(4)
       return
     }
 
@@ -232,13 +229,13 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="ms-home-wrapper">
-        <div className="skeleton" style={{ height: 520, borderRadius: 0 }} />
+        <div className="skeleton" style={{ height: 360, borderRadius: 0 }} />
         <div className="page">
-          <div className="skeleton" style={{ height: 120, borderRadius: 20 }} />
+          <div className="skeleton" style={{ height: 112, borderRadius: 20 }} />
           <div className="grid grid-3 mt-24">
-            <div className="skeleton" style={{ height: 180 }} />
-            <div className="skeleton" style={{ height: 180 }} />
-            <div className="skeleton" style={{ height: 180 }} />
+            <div className="skeleton" style={{ height: 180, borderRadius: 20 }} />
+            <div className="skeleton" style={{ height: 180, borderRadius: 20 }} />
+            <div className="skeleton" style={{ height: 180, borderRadius: 20 }} />
           </div>
         </div>
       </div>
@@ -251,12 +248,9 @@ export default function Dashboard() {
     <div className="ms-home-wrapper">
       <style>{`
         /* =========================================================================
-           MindSpace Home Dashboard & Full-Bleed Editorial Hero Slider
-           Inspired by CEYPETCO's clean, commanding institutional banner layout
-           - Edge-to-edge full-width photographic hero carousel directly below Navbar
-           - Signature vertical accent bar + stacked uppercase display headline + CTA
-           - Left/right edge chevron controls + top-right slide progress indicators
-           - Fully responsive across desktop, laptop, tablet, and mobile viewports
+           MindSpace Home Dashboard & Calming Sun/Moon Hero Carousel
+           - Consistent 8px spacing rhythm, 12px–20px radii, soft natural shadows
+           - Fully fluid across 1920px, 1440px, 1366px, 1024px, 768px, 390px, 320px
            ========================================================================= */
         .ms-home-wrapper {
           width: 100%;
@@ -265,11 +259,11 @@ export default function Dashboard() {
           overflow-x: clip;
         }
 
-        /* ----------------- 1. Full-Bleed Edge-to-Edge Sun & Moon Hero Carousel ----------------- */
+        /* ----------------- 1. Balanced Full-Bleed Sun & Moon Hero ----------------- */
         .ms-hero-slider {
           position: relative;
           width: 100%;
-          min-height: clamp(460px, 66vh, 620px);
+          min-height: clamp(320px, 42vh, 410px);
           display: flex;
           align-items: center;
           overflow: hidden;
@@ -294,19 +288,19 @@ export default function Dashboard() {
           z-index: 1;
           pointer-events: none;
           opacity: 0;
-          transition: opacity 0.8s ease;
+          transition: opacity 0.7s ease;
         }
         .ms-hero-atmosphere.is-active {
           opacity: 1;
         }
         .ms-hero-atmosphere--dawn {
-          background: radial-gradient(560px 380px at 72% 42%, color-mix(in srgb, var(--scene-glow) 50%, transparent), transparent 72%);
+          background: radial-gradient(520px 340px at 72% 44%, color-mix(in srgb, var(--scene-glow) 55%, transparent), transparent 72%);
         }
         .ms-hero-atmosphere--breeze {
-          background: radial-gradient(640px 420px at 74% 40%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 74%);
+          background: radial-gradient(560px 360px at 74% 42%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 72%);
         }
         .ms-hero-atmosphere--warmth {
-          background: radial-gradient(620px 400px at 70% 42%, color-mix(in srgb, var(--sun) 20%, transparent), transparent 74%);
+          background: radial-gradient(540px 340px at 72% 44%, color-mix(in srgb, var(--sun) 26%, transparent), transparent 72%);
         }
         .ms-hero-scrim {
           position: absolute;
@@ -314,10 +308,10 @@ export default function Dashboard() {
           z-index: 2;
           background: linear-gradient(
             95deg,
-            color-mix(in srgb, var(--scene-sky-1) 88%, var(--surface)) 0%,
-            color-mix(in srgb, var(--scene-sky-1) 68%, transparent) 42%,
-            color-mix(in srgb, var(--scene-sky-1) 20%, transparent) 66%,
-            transparent 86%
+            color-mix(in srgb, var(--scene-sky-1) 92%, var(--surface)) 0%,
+            color-mix(in srgb, var(--scene-sky-1) 76%, transparent) 44%,
+            color-mix(in srgb, var(--scene-sky-1) 24%, transparent) 66%,
+            transparent 85%
           );
           pointer-events: none;
         }
@@ -325,28 +319,28 @@ export default function Dashboard() {
         /* Top-right horizontal slide indicators */
         .ms-hero-indicators {
           position: absolute;
-          top: 28px;
-          right: max(80px, calc((100% - 1240px) / 2 + 24px));
+          top: 24px;
+          right: max(24px, calc((100% - 1240px) / 2 + 24px));
           z-index: 5;
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 8px;
         }
         .ms-hero-ind-btn {
-          width: 28px;
-          height: 3.5px;
+          width: 24px;
+          height: 4px;
           padding: 0;
           border: none;
-          border-radius: 2px;
-          background: color-mix(in srgb, var(--ink) 24%, transparent);
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--ink) 22%, transparent);
           cursor: pointer;
           transition: width 0.3s ease, background-color 0.3s ease;
         }
         .ms-hero-ind-btn:hover {
-          background: color-mix(in srgb, var(--ink) 52%, transparent);
+          background: color-mix(in srgb, var(--ink) 48%, transparent);
         }
         .ms-hero-ind-btn.is-active {
-          width: 52px;
+          width: 44px;
           background: var(--primary);
         }
 
@@ -355,34 +349,34 @@ export default function Dashboard() {
           position: relative;
           z-index: 3;
           width: 100%;
-          max-width: 1240px;
+          max-width: var(--page-max);
           margin: 0 auto;
-          padding: 64px 88px;
+          padding: 40px 72px;
           box-sizing: border-box;
         }
 
-        /* Left vertical accent bar + typography stack */
+        /* Left vertical accent bar + welcoming typography stack */
         .ms-hero-copy {
           position: relative;
-          border-left: 4px solid var(--primary);
-          padding: 6px 0 8px clamp(20px, 2.6vw, 32px);
-          max-width: 650px;
-          animation: msHeroTextIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+          border-left: 3.5px solid var(--primary);
+          padding: 4px 0 4px 24px;
+          max-width: 600px;
+          animation: msHeroTextIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes msHeroTextIn {
-          from { opacity: 0; transform: translateY(14px); }
+          from { opacity: 0; transform: translateY(10px); }
           to { opacity: 1; transform: translateY(0); }
         }
         .ms-hero-kicker {
           display: inline-flex;
           align-items: center;
-          gap: 10px;
-          font-size: clamp(11px, 1.05vw, 13px);
-          font-weight: 800;
-          letter-spacing: 0.16em;
+          gap: 8px;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
           text-transform: uppercase;
-          color: var(--primary-ink);
-          margin: 0 0 14px;
+          color: var(--primary);
+          margin: 0 0 10px;
         }
         .ms-hero-greeting-dot {
           width: 7px;
@@ -392,57 +386,54 @@ export default function Dashboard() {
           display: inline-block;
         }
         .ms-hero-headline {
-          margin: 0 0 18px;
-          font-family: var(--font-body), 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-          font-size: clamp(32px, 4.9vw, 62px);
-          font-weight: 900;
-          line-height: 1.04;
+          margin: 0 0 12px;
+          font-family: var(--font-display);
+          font-size: clamp(26px, 3.2vw, 40px);
+          font-weight: 700;
+          line-height: 1.18;
           letter-spacing: -0.02em;
-          text-transform: uppercase;
           color: var(--ink);
-          font-variation-settings: normal;
         }
         .ms-hero-headline-line {
           display: block;
         }
         .ms-hero-desc {
-          margin: 0 0 28px;
-          font-size: clamp(14.5px, 1.25vw, 17px);
-          line-height: 1.62;
+          margin: 0 0 24px;
+          font-size: clamp(14.5px, 1.15vw, 16px);
+          line-height: 1.6;
           color: var(--ink-2);
-          max-width: 530px;
-          font-weight: 500;
+          max-width: 52ch;
+          font-weight: 450;
         }
         .ms-hero-cta-row {
           display: flex;
           align-items: center;
-          gap: 14px;
+          gap: 12px;
           flex-wrap: wrap;
         }
         .ms-hero-cta {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 12px;
-          padding: 15px 28px;
-          border-radius: 6px;
-          border: none;
+          gap: 8px;
+          min-height: 44px;
+          padding: 0 22px;
+          border-radius: 12px;
+          border: 1px solid transparent;
           background: var(--primary-fill);
           color: var(--on-primary);
-          font-family: var(--font-body), system-ui, sans-serif;
-          font-size: 12.5px;
-          font-weight: 800;
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
+          font-family: var(--font-body);
+          font-size: 14px;
+          font-weight: 700;
           cursor: pointer;
-          box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--primary) 45%, transparent);
+          box-shadow: var(--shadow-sm);
           transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
           touch-action: manipulation;
         }
         .ms-hero-cta:hover {
-          filter: brightness(1.06);
+          background: var(--primary-hover);
           transform: translateY(-2px);
-          box-shadow: 0 14px 30px -6px color-mix(in srgb, var(--primary) 55%, transparent);
+          box-shadow: var(--shadow-md);
         }
         .ms-hero-cta:active {
           transform: translateY(0);
@@ -452,73 +443,74 @@ export default function Dashboard() {
           align-items: center;
           justify-content: center;
           gap: 8px;
-          padding: 14px 22px;
-          border-radius: 6px;
+          min-height: 44px;
+          padding: 0 20px;
+          border-radius: 12px;
           border: 1.5px solid var(--line-strong);
-          background: color-mix(in srgb, var(--surface) 76%, transparent);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
+          background: color-mix(in srgb, var(--surface) 88%, transparent);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
           color: var(--ink);
-          font-size: 12px;
-          font-weight: 750;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
+          font-family: var(--font-body);
+          font-size: 14px;
+          font-weight: 700;
           cursor: pointer;
-          transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+          transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
           touch-action: manipulation;
         }
         .ms-hero-cta-secondary:hover {
           background: var(--surface);
           border-color: var(--primary);
+          color: var(--primary);
           transform: translateY(-2px);
         }
 
-        /* Left & Right Edge Arrow Controls (Matching CEYPETCO rectangular tabs) */
+        /* Carousel Arrow Controls — Neatly inset circular controls */
         .ms-hero-arrow {
           position: absolute;
           top: 50%;
           transform: translateY(-50%);
           z-index: 5;
-          width: 44px;
-          height: 52px;
-          border: none;
-          background: var(--primary-fill);
-          color: var(--on-primary);
+          width: 38px;
+          height: 38px;
+          border-radius: 999px;
+          border: 1px solid var(--line-strong);
+          background: color-mix(in srgb, var(--surface) 86%, transparent);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          color: var(--ink);
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: filter 0.2s ease, width 0.2s ease;
-          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+          box-shadow: var(--shadow-xs);
+          transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
           touch-action: manipulation;
         }
         .ms-hero-arrow:hover {
-          filter: brightness(1.08);
-          width: 50px;
-        }
-        .ms-hero-arrow:active {
-          filter: brightness(0.95);
+          background: var(--primary-fill);
+          border-color: var(--primary-fill);
+          color: var(--on-primary);
+          transform: translateY(-50%) scale(1.06);
         }
         .ms-hero-arrow-prev {
-          left: 0;
-          border-radius: 0 4px 4px 0;
+          left: 16px;
         }
         .ms-hero-arrow-next {
-          right: 0;
-          border-radius: 4px 0 0 4px;
+          right: 16px;
         }
 
-        /* ----------------- Quick Mood Check-in Bar (Clean Card Below Hero) ----------------- */
+        /* ----------------- Quick Mood Check-in Bar ----------------- */
         .cey-checkin-strip {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 24px;
-          padding: 22px 30px;
-          border-radius: 22px;
+          padding: 24px 28px;
+          border-radius: 20px;
           background: var(--surface);
           border: 1px solid var(--line);
-          box-shadow: 0 6px 22px -6px rgba(0, 0, 0, 0.05);
+          box-shadow: var(--shadow-sm);
           flex-wrap: wrap;
         }
         .cey-checkin-meta {
@@ -530,20 +522,20 @@ export default function Dashboard() {
         }
         .cey-checkin-eyebrow {
           font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 0.12em;
+          font-weight: 700;
+          letter-spacing: 0.1em;
           text-transform: uppercase;
           color: var(--primary);
         }
         .cey-checkin-title {
           margin: 0;
           font-family: var(--font-display);
-          font-size: clamp(19px, 2vw, 23px);
+          font-size: clamp(18px, 1.8vw, 22px);
           font-weight: 700;
           color: var(--ink);
         }
         .cey-checkin-sub {
-          font-size: 13px;
+          font-size: 13.5px;
           color: var(--ink-3);
         }
         .cey-hero-moods-row {
@@ -551,26 +543,26 @@ export default function Dashboard() {
           grid-template-columns: repeat(5, minmax(0, 1fr));
           gap: 10px;
           width: 100%;
-          max-width: 470px;
+          max-width: 460px;
         }
         .cey-hero-mood-btn {
           display: flex;
           flex-direction: column;
           align-items: center;
           gap: 6px;
-          padding: 10px 6px 8px;
-          border-radius: 16px;
+          padding: 10px 4px 8px;
+          border-radius: 14px;
           border: 1px solid var(--line);
           background: var(--surface-2);
           cursor: pointer;
-          transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+          transition: transform 0.2s var(--ease), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
           touch-action: manipulation;
         }
         .cey-hero-mood-btn:hover {
-          transform: translateY(-3px);
+          transform: translateY(-2px);
           border-color: var(--primary);
           background: var(--surface);
-          box-shadow: 0 8px 18px -4px rgba(46, 125, 114, 0.2);
+          box-shadow: var(--shadow-sm);
         }
         .cey-hero-mood-btn:active {
           transform: scale(0.96);
@@ -584,76 +576,18 @@ export default function Dashboard() {
         .cey-page {
           display: flex;
           flex-direction: column;
-          gap: 28px;
-          max-width: 1240px;
+          gap: 24px;
+          max-width: var(--page-max);
           margin: 0 auto;
           width: 100%;
           box-sizing: border-box;
-        }
-
-        /* ----------------- Top Crisis Ribbon (Slim & Authoritative) ----------------- */
-        .cey-crisis-bar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          padding: 10px 22px;
-          border-radius: 999px;
-          background: color-mix(in srgb, var(--surface) 92%, var(--danger-soft));
-          border: 1px solid color-mix(in srgb, var(--line) 75%, var(--danger));
-          font-size: 13px;
-          flex-wrap: wrap;
-        }
-        .cey-crisis-info {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          color: var(--ink-2);
-          font-weight: 550;
-        }
-        .cey-crisis-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          padding: 3px 10px;
-          border-radius: 999px;
-          background: var(--danger);
-          color: #fff;
-          font-weight: 700;
-          font-size: 11px;
-          letter-spacing: .02em;
-          text-transform: uppercase;
-        }
-        .cey-crisis-actions {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-        .cey-crisis-link {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 5px 14px;
-          border-radius: 999px;
-          background: var(--surface);
-          border: 1px solid var(--line-strong);
-          color: var(--danger);
-          font-size: 12px;
-          font-weight: 700;
-          text-decoration: none;
-          transition: all 0.2s ease;
-        }
-        .cey-crisis-link:hover {
-          background: var(--danger);
-          color: #fff;
-          border-color: var(--danger);
         }
 
         /* ----------------- Urgent Counselor Notice (Conditional) ----------------- */
         .cey-notice-banner {
           display: flex;
           align-items: center;
-          gap: 18px;
+          gap: 16px;
           padding: 18px 24px;
           border-radius: 20px;
           background: var(--danger-soft);
@@ -669,22 +603,23 @@ export default function Dashboard() {
           box-shadow: var(--shadow-sm);
         }
 
-        /* ----------------- 2. Daily Mindful Reminder (Prominent Position Below Hero) ----------------- */
+        /* ----------------- 2. Daily Mindful Reminder Card ----------------- */
         .cey-reminder-banner {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 32px;
-          padding: 26px 36px;
-          border-radius: 24px;
-          background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--surface) 90%, var(--primary-soft)));
+          gap: 24px;
+          padding: 24px 28px;
+          border-radius: 20px;
+          background: var(--surface);
           border: 1px solid var(--line);
-          border-left: 6px solid var(--primary);
-          box-shadow: 0 4px 18px -4px rgba(0, 0, 0, 0.05);
+          border-left: 4px solid var(--primary);
+          box-shadow: var(--shadow-sm);
           position: relative;
         }
         .cey-reminder-left {
           flex: 1;
+          min-width: 0;
           display: flex;
           flex-direction: column;
           gap: 8px;
@@ -694,17 +629,17 @@ export default function Dashboard() {
           align-items: center;
           gap: 8px;
           font-size: 11.5px;
-          font-weight: 750;
-          letter-spacing: .08em;
+          font-weight: 700;
+          letter-spacing: 0.08em;
           text-transform: uppercase;
           color: var(--primary);
         }
         .cey-reminder-quote {
           margin: 0;
-          font-family: var(--font-display);
+          font-family: var(--font-serif);
           font-style: italic;
-          font-size: clamp(17px, 1.8vw, 21px);
-          line-height: 1.5;
+          font-size: clamp(16px, 1.55vw, 19.5px);
+          line-height: 1.55;
           color: var(--ink);
         }
         .cey-reminder-actions {
@@ -712,19 +647,14 @@ export default function Dashboard() {
           align-items: center;
           gap: 10px;
           flex-shrink: 0;
+          flex-wrap: wrap;
         }
         .cey-reminder-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 16px;
-          border-radius: 999px;
-          font-size: 12.5px;
+          min-height: 40px;
+          padding: 0 16px;
+          border-radius: 12px;
+          font-size: 13px;
           font-weight: 700;
-          cursor: pointer;
-          font-family: inherit;
-          transition: all 0.2s ease;
-          touch-action: manipulation;
         }
 
         /* ----------------- 3. Section Titles ----------------- */
@@ -732,53 +662,53 @@ export default function Dashboard() {
           display: flex;
           align-items: flex-end;
           justify-content: space-between;
-          padding-bottom: 8px;
+          padding-bottom: 10px;
           border-bottom: 1px solid var(--line);
-          margin-top: 10px;
+          margin-top: 8px;
         }
         .cey-section-title {
-          font-size: 22px;
-          font-weight: 800;
+          font-size: clamp(19px, 2vw, 22px);
+          font-weight: 700;
           color: var(--ink);
           margin: 0 0 4px;
           font-family: var(--font-display);
-          letter-spacing: -0.01em;
+          letter-spacing: -0.015em;
         }
         .cey-section-sub {
-          font-size: 13.5px;
+          font-size: 14px;
           color: var(--ink-3);
           margin: 0;
         }
 
-        /* ----------------- 4. Symmetrical Horizontal Card Rows Across Page Width ----------------- */
+        /* ----------------- 4. Consistent Responsive Card Grid ----------------- */
         .cey-row-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 24px;
+          gap: 20px;
           width: 100%;
         }
         .cey-card {
           display: flex;
           flex-direction: column;
-          padding: 28px 26px 24px;
-          border-radius: 22px;
+          padding: 24px;
+          border-radius: 20px;
           background: var(--surface);
           border: 1px solid var(--line);
-          box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.04);
+          box-shadow: var(--shadow-sm);
           text-align: left;
           font: inherit;
           color: inherit;
           cursor: pointer;
-          min-height: 205px;
+          min-height: 196px;
           position: relative;
           overflow: hidden;
-          transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+          transition: transform 0.22s var(--ease), box-shadow 0.22s ease, border-color 0.22s ease;
           touch-action: manipulation;
         }
         .cey-card:hover {
-          transform: translateY(-4px);
+          transform: translateY(-3px);
           border-color: var(--primary);
-          box-shadow: 0 14px 30px -8px rgba(46, 125, 114, 0.15);
+          box-shadow: var(--shadow-md);
         }
         .cey-card:active {
           transform: translateY(-1px);
@@ -787,38 +717,39 @@ export default function Dashboard() {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          gap: 12px;
           margin-bottom: 16px;
         }
         .cey-card-icon {
-          width: 46px;
-          height: 46px;
-          border-radius: 14px;
+          width: 44px;
+          height: 44px;
+          border-radius: 12px;
           display: grid;
           place-items: center;
           background: var(--primary-soft);
           color: var(--primary);
-          border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
           flex-shrink: 0;
         }
         .cey-card-badge {
           font-size: 11px;
-          font-weight: 750;
-          padding: 4px 12px;
+          font-weight: 700;
+          padding: 4px 10px;
           border-radius: 999px;
           background: var(--surface-2);
-          color: var(--ink-2);
+          color: var(--ink-3);
           border: 1px solid var(--line);
-          letter-spacing: .02em;
+          letter-spacing: 0.02em;
+          white-space: nowrap;
         }
         .cey-card-title {
-          font-size: 17.5px;
-          font-weight: 800;
+          font-size: 17px;
+          font-weight: 700;
           color: var(--ink);
           margin: 0 0 8px;
           line-height: 1.3;
         }
         .cey-card-desc {
-          font-size: 13px;
+          font-size: 13.5px;
           color: var(--ink-3);
           margin: 0 0 18px;
           line-height: 1.55;
@@ -831,8 +762,8 @@ export default function Dashboard() {
           padding-top: 14px;
           border-top: 1px solid var(--line);
           margin-top: auto;
-          font-size: 13px;
-          font-weight: 750;
+          font-size: 13.5px;
+          font-weight: 700;
           color: var(--primary);
           transition: color 0.18s ease;
         }
@@ -845,15 +776,16 @@ export default function Dashboard() {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 36px;
-          padding: 32px 40px;
-          border-radius: 26px;
-          background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--surface) 94%, var(--primary-soft)));
+          gap: 32px;
+          padding: 28px 32px;
+          border-radius: 20px;
+          background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--surface) 92%, var(--primary-soft)));
           border: 1px solid var(--line);
-          box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04);
+          box-shadow: var(--shadow-sm);
         }
         .cey-breathing-left {
           flex: 1;
+          min-width: 0;
           display: flex;
           flex-direction: column;
           gap: 8px;
@@ -865,15 +797,14 @@ export default function Dashboard() {
           padding: 4px 12px;
           border-radius: 999px;
           background: var(--primary-soft);
-          color: var(--primary);
+          color: var(--primary-ink);
           font-size: 11.5px;
-          font-weight: 750;
+          font-weight: 700;
           align-self: flex-start;
-          letter-spacing: .02em;
         }
         .cey-breathing-title {
-          font-size: 21px;
-          font-weight: 800;
+          font-size: 20px;
+          font-weight: 700;
           color: var(--ink);
           margin: 0;
           font-family: var(--font-display);
@@ -883,7 +814,7 @@ export default function Dashboard() {
           color: var(--ink-2);
           margin: 0;
           line-height: 1.55;
-          max-width: 540px;
+          max-width: 54ch;
         }
         .cey-breathing-widget {
           display: flex;
@@ -892,44 +823,44 @@ export default function Dashboard() {
           flex-shrink: 0;
         }
         .cey-circle {
-          width: 90px;
-          height: 90px;
+          width: 86px;
+          height: 86px;
           border-radius: 50%;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          background: radial-gradient(circle, var(--primary-soft), color-mix(in srgb, var(--surface) 80%, var(--primary)));
+          background: radial-gradient(circle, var(--primary-soft), color-mix(in srgb, var(--surface) 84%, var(--primary)));
           border: 2px solid var(--primary);
-          box-shadow: 0 0 20px -4px rgba(46, 125, 114, 0.3);
+          box-shadow: 0 0 18px -4px color-mix(in srgb, var(--primary) 35%, transparent);
           transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .cey-circle.active.inhale { transform: scale(1.24); }
+        .cey-circle.active.inhale { transform: scale(1.22); }
         .cey-circle.active.hold {
-          transform: scale(1.24);
-          border-color: #d97706;
-          background: radial-gradient(circle, rgba(217,119,6,0.15), color-mix(in srgb, var(--surface) 80%, #d97706));
+          transform: scale(1.22);
+          border-color: var(--sun-fill);
+          background: radial-gradient(circle, var(--sun-soft), color-mix(in srgb, var(--surface) 80%, var(--sun-fill)));
         }
         .cey-circle.active.exhale { transform: scale(0.96); }
         .cey-circle-phase {
           font-size: 13px;
-          font-weight: 800;
+          font-weight: 700;
           color: var(--ink);
         }
         .cey-circle-sec {
           font-size: 11.5px;
-          font-weight: 650;
+          font-weight: 600;
           color: var(--ink-3);
         }
 
-        /* ----------------- 6. Institutional Crisis Helpline Banner ----------------- */
+        /* ----------------- 6. Emergency Crisis Helplines Footer Panel ----------------- */
         .cey-helpline-panel {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 24px;
-          padding: 22px 32px;
-          border-radius: 22px;
+          gap: 20px;
+          padding: 20px 24px;
+          border-radius: 20px;
           background: var(--surface-2);
           border: 1px solid var(--line);
           font-size: 13px;
@@ -940,76 +871,62 @@ export default function Dashboard() {
           align-items: center;
           gap: 12px;
           color: var(--ink-2);
+          flex: 1;
+          min-width: 220px;
         }
         .cey-helpline-copy strong {
           color: var(--ink);
-          font-weight: 750;
+          font-weight: 700;
         }
         .cey-helpline-badges {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 10px;
           flex-wrap: wrap;
         }
         .cey-helpline-link {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          padding: 6px 14px;
+          padding: 7px 14px;
           border-radius: 999px;
           background: var(--surface);
           border: 1px solid var(--line-strong);
           color: var(--primary);
-          font-weight: 750;
+          font-weight: 700;
           text-decoration: none;
           font-size: 12.5px;
-          transition: all 0.18s ease;
+          transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
         }
         .cey-helpline-link:hover {
-          background: var(--primary);
-          color: #fff;
-          border-color: var(--primary);
+          background: var(--primary-fill);
+          color: var(--on-primary);
+          border-color: var(--primary-fill);
+          text-decoration: none;
         }
 
         /* =========================================================================
-           Responsive Breakpoints (Desktop, Laptop, Tablet, Mobile)
+           Responsive Breakpoints (1920, 1440, 1366, 1024, 768, 390, 320)
            ========================================================================= */
         @media (max-width: 1100px) {
-          .cey-row-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
-          }
           .ms-hero-container {
-            padding: 56px 76px;
-          }
-          .ms-hero-indicators {
-            right: 76px;
+            padding: 36px 68px;
           }
         }
 
-        @media (max-width: 820px) {
-          .cey-page {
-            gap: 22px;
+        @media (max-width: 1023px) {
+          .cey-row-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
           }
           .ms-hero-slider {
-            min-height: 460px;
+            min-height: 350px;
           }
           .ms-hero-container {
-            padding: 48px 66px;
-          }
-          .ms-hero-indicators {
-            top: 22px;
-            right: 66px;
-          }
-          .ms-hero-arrow {
-            width: 38px;
-            height: 46px;
-          }
-          .ms-hero-arrow:hover {
-            width: 42px;
+            padding: 36px 68px;
           }
           .cey-checkin-strip {
-            padding: 20px 22px;
+            padding: 20px 24px;
             gap: 16px;
           }
           .cey-hero-moods-row {
@@ -1019,114 +936,93 @@ export default function Dashboard() {
             flex-direction: column;
             align-items: flex-start;
             gap: 16px;
-            padding: 22px 24px;
-          }
-          .cey-reminder-actions {
-            align-self: flex-start;
+            padding: 20px 24px;
           }
           .cey-breathing-strip {
             flex-direction: column;
             align-items: stretch;
-            padding: 24px 22px;
+            padding: 24px;
             gap: 20px;
           }
           .cey-breathing-widget {
-            justify-content: center;
-          }
-          .cey-helpline-panel {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 14px;
-            padding: 18px 20px;
+            justify-content: flex-start;
           }
         }
 
-        @media (max-width: 640px) {
+        @media (max-width: 767px) {
           .ms-hero-slider {
-            min-height: 490px;
+            min-height: 360px;
             align-items: flex-end;
           }
           .ms-hero-scrim {
             background: linear-gradient(
               180deg,
               transparent 0%,
-              color-mix(in srgb, var(--scene-sky-1) 24%, transparent) 32%,
-              color-mix(in srgb, var(--scene-sky-1) 80%, var(--surface)) 58%,
-              color-mix(in srgb, var(--scene-sky-1) 92%, var(--surface)) 100%
+              color-mix(in srgb, var(--scene-sky-1) 30%, transparent) 30%,
+              color-mix(in srgb, var(--scene-sky-1) 84%, var(--surface)) 58%,
+              color-mix(in srgb, var(--scene-sky-1) 94%, var(--surface)) 100%
             );
           }
           .ms-hero-container {
-            padding: 96px 20px 76px;
+            padding: 40px 18px 66px;
           }
           .ms-hero-copy {
-            border-left-width: 3.5px;
-            padding: 2px 0 4px 16px;
+            border-left-width: 3px;
+            padding: 2px 0 2px 14px;
             max-width: 100%;
           }
-          .ms-hero-kicker {
-            margin-bottom: 10px;
-            font-size: 11px;
-          }
           .ms-hero-headline {
-            font-size: clamp(28px, 8.6vw, 40px);
-            margin-bottom: 12px;
+            font-size: clamp(23px, 6.2vw, 32px);
+            margin-bottom: 10px;
           }
           .ms-hero-desc {
             font-size: 14px;
-            line-height: 1.55;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
           }
-          .ms-hero-cta {
-            padding: 13px 20px;
-            font-size: 12px;
-          }
-          .ms-hero-cta-secondary {
-            padding: 12px 16px;
-            font-size: 11.5px;
-          }
-          /* Move arrows & indicators to a clean bottom bar on mobile so they never overlap text */
+          /* Neatly tucked bottom control bar on tablets/phones */
           .ms-hero-indicators {
             top: auto;
-            bottom: 28px;
-            left: 20px;
+            bottom: 24px;
+            left: 18px;
             right: auto;
           }
           .ms-hero-ind-btn {
-            width: 22px;
+            width: 20px;
           }
           .ms-hero-ind-btn.is-active {
-            width: 40px;
+            width: 36px;
           }
           .ms-hero-arrow {
             top: auto;
-            bottom: 16px;
+            bottom: 14px;
             transform: none;
-            width: 38px;
-            height: 38px;
-            border-radius: 4px;
+            width: 34px;
+            height: 34px;
           }
           .ms-hero-arrow:hover {
-            width: 38px;
+            transform: none;
           }
           .ms-hero-arrow-prev {
             left: auto;
-            right: 64px;
+            right: 58px;
           }
           .ms-hero-arrow-next {
-            right: 18px;
+            right: 16px;
           }
-          .cey-crisis-bar {
-            border-radius: 18px;
-            padding: 12px 16px;
+          .cey-page {
+            gap: 20px;
           }
         }
 
-        @media (max-width: 580px) {
+        @media (max-width: 640px) {
           .cey-row-grid {
             grid-template-columns: 1fr;
             gap: 14px;
           }
           .cey-checkin-strip {
+            padding: 18px 16px;
+          }
+          .cey-reminder-banner {
             padding: 18px 16px;
           }
           .cey-hero-moods-row {
@@ -1140,25 +1036,38 @@ export default function Dashboard() {
             font-size: 10.5px;
           }
           .cey-card {
-            padding: 20px 18px 18px;
+            padding: 20px 18px;
             min-height: auto;
           }
           .cey-card-icon {
             width: 40px;
             height: 40px;
           }
+          .cey-breathing-strip {
+            padding: 20px 16px;
+          }
+          .cey-helpline-panel {
+            padding: 18px 16px;
+            gap: 14px;
+          }
         }
 
         @media (max-width: 380px) {
           .ms-hero-container {
-            padding: 36px 16px 72px;
+            padding: 32px 12px 64px;
           }
           .ms-hero-headline {
-            font-size: 26px;
+            font-size: 22px;
           }
           .ms-hero-cta,
           .ms-hero-cta-secondary {
             width: 100%;
+          }
+          .cey-hero-moods-row {
+            gap: 4px;
+          }
+          .cey-hero-mood-text {
+            font-size: 9.5px;
           }
         }
       `}</style>
@@ -1248,21 +1157,23 @@ export default function Dashboard() {
                 type="button"
                 className="ms-hero-cta"
                 onClick={() =>
-                  activeSlide.ctaState
-                    ? navigate(activeSlide.ctaPath, { state: activeSlide.ctaState })
-                    : navigate(activeSlide.ctaPath)
+                  activeSlide.primaryCta.state
+                    ? navigate(activeSlide.primaryCta.path, { state: activeSlide.primaryCta.state })
+                    : navigate(activeSlide.primaryCta.path)
                 }
               >
-                <span>{activeSlide.ctaLabel}</span>
-                <Icon name="arrowRight" size={16} stroke={2.3} />
+                <Icon name={activeSlide.primaryCta.icon} size={16} />
+                <span>{activeSlide.primaryCta.label}</span>
+                <Icon name="arrowRight" size={16} stroke={2.2} />
               </button>
 
               <button
                 type="button"
                 className="ms-hero-cta-secondary"
-                onClick={() => navigate('/booking')}
+                onClick={() => navigate(activeSlide.secondaryCta.path)}
               >
-                <span>Book Counselor</span>
+                <Icon name={activeSlide.secondaryCta.icon} size={15} />
+                <span>{activeSlide.secondaryCta.label}</span>
               </button>
             </div>
           </div>
@@ -1367,226 +1278,218 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* ----------------- Top 24/7 Crisis Support Bar ----------------- */}
-        <div className="cey-crisis-bar">
-          <div className="cey-crisis-info">
-            <span className="cey-crisis-badge"><Icon name="shield" size={13} /> 24/7 Crisis Support</span>
-            <span>National mental health assistance is free, confidential, and available at all times.</span>
-          </div>
-          <div className="cey-crisis-actions">
-            <a href="tel:1926" className="cey-crisis-link" title="National Institute of Mental Health Hotline">
-              <Icon name="phone" size={12} /> Call 1926 (NIMH)
-            </a>
-            <a href="tel:1990" className="cey-crisis-link" style={{ color: 'var(--ink-2)' }} title="Suwaseriya Emergency Service">
-              Call 1990
-            </a>
-          </div>
-        </div>
-
-      {/* ----------------- 3. Core Clinical & Emotional Services (Horizontal Row) ----------------- */}
-      <div className="cey-section-head">
-        <div>
-          <h2 className="cey-section-title">Core Wellbeing Services</h2>
-          <p className="cey-section-sub">Evidence-based assessment, conversational support, and professional counseling.</p>
-        </div>
-      </div>
-
-      <div className="cey-row-grid">
-        {/* Card 1: Daily Mood Tracker & Check-in */}
-        <button
-          type="button"
-          className="cey-card"
-          onClick={() => navigate('/mood')}
-        >
-          <div className="cey-card-top">
-            <span className="cey-card-icon"><Icon name="smile" size={24} /></span>
-            <span className="cey-card-badge">Daily Pulse</span>
-          </div>
-          <h3 className="cey-card-title">Mood Tracker &amp; Assessment</h3>
-          <p className="cey-card-desc">
-            Log daily emotional states, track weekly trends, and access personalized coping activities tailored to your mood.
-          </p>
-          <div className="cey-card-footer">
-            <span>Open Tracker</span>
-            <Icon name="arrowRight" size={16} />
-          </div>
-        </button>
-
-        {/* Card 2: Talk to Aura AI */}
-        <button
-          type="button"
-          className="cey-card"
-          onClick={() => navigate('/chat')}
-        >
-          <div className="cey-card-top">
-            <span className="cey-card-icon"><Icon name="feather" size={24} /></span>
-            <span className="cey-card-badge">24/7 AI Companion</span>
-          </div>
-          <h3 className="cey-card-title">Talk to Aura AI</h3>
-          <p className="cey-card-desc">
-            Empathetic, confidential conversational listener available day and night to help process stress, anxiety, or study pressure.
-          </p>
-          <div className="cey-card-footer">
-            <span>Start Chat</span>
-            <Icon name="arrowRight" size={16} />
-          </div>
-        </button>
-
-        {/* Card 3: Professional Counseling */}
-        <button
-          type="button"
-          className="cey-card"
-          onClick={() => navigate('/booking')}
-        >
-          <div className="cey-card-top">
-            <span className="cey-card-icon"><Icon name="calendar" size={24} /></span>
-            <span className="cey-card-badge">1-on-1 Sessions</span>
-          </div>
-          <h3 className="cey-card-title">Professional Counseling</h3>
-          <p className="cey-card-desc">
-            Schedule private, free 1-on-1 consultations with certified university counselors and psychologists in person or virtually.
-          </p>
-          <div className="cey-card-footer">
-            <span>Book Appointment</span>
-            <Icon name="arrowRight" size={16} />
-          </div>
-        </button>
-      </div>
-
-      {/* ----------------- 4. Coping Interventions & Community (Horizontal Row) ----------------- */}
-      <div className="cey-section-head">
-        <div>
-          <h2 className="cey-section-title">Therapeutic Coping &amp; Community</h2>
-          <p className="cey-section-sub">Interactive grounding tools, distress tolerance exercises, and anonymous peer sharing.</p>
-        </div>
-      </div>
-
-      <div className="cey-row-grid">
-        {/* Card 4: Relaxation Games */}
-        <button
-          type="button"
-          className="cey-card"
-          onClick={() => navigate('/mood', { state: { tab: 'log', scrollTo: 'sec-3d' } })}
-        >
-          <div className="cey-card-top">
-            <span className="cey-card-icon"><Icon name="award" size={24} /></span>
-            <span className="cey-card-badge">65+ In-App Games</span>
-          </div>
-          <h3 className="cey-card-title">Relaxing Games &amp; 3D</h3>
-          <p className="cey-card-desc">
-            Play Pop-It fidgets, Zen Sand Garden, Water Color Sort, and explore interactive 3D WebGL sensory grounding environments.
-          </p>
-          <div className="cey-card-footer">
-            <span>Launch Games</span>
-            <Icon name="arrowRight" size={16} />
-          </div>
-        </button>
-
-        {/* Card 5: Therapeutic Exercise Library */}
-        <button
-          type="button"
-          className="cey-card"
-          onClick={() => navigate('/mood', { state: { tab: 'log', scrollTo: 'sec-library' } })}
-        >
-          <div className="cey-card-top">
-            <span className="cey-card-icon"><Icon name="compass" size={24} /></span>
-            <span className="cey-card-badge">Evidence-Based</span>
-          </div>
-          <h3 className="cey-card-title">Therapeutic Exercises</h3>
-          <p className="cey-card-desc">
-            Access evidence-based sensory grounding techniques, guided breathing routines, and mindful reframing exercises.
-          </p>
-          <div className="cey-card-footer">
-            <span>Browse Library</span>
-            <Icon name="arrowRight" size={16} />
-          </div>
-        </button>
-
-        {/* Card 6: Anonymous Peer Space */}
-        <button
-          type="button"
-          className="cey-card"
-          onClick={() => navigate('/anonymous-chat')}
-        >
-          <div className="cey-card-top">
-            <span className="cey-card-icon"><Icon name="users" size={24} /></span>
-            <span className="cey-card-badge">Safe Alias</span>
-          </div>
-          <h3 className="cey-card-title">Anonymous Peer Space</h3>
-          <p className="cey-card-desc">
-            Share student challenges and find mutual encouragement with peers safely under an encrypted, privacy-first alias.
-          </p>
-          <div className="cey-card-footer">
-            <span>Join Peer Space</span>
-            <Icon name="arrowRight" size={16} />
-          </div>
-        </button>
-      </div>
-
-      {/* ----------------- 5. Full-Width Interactive 1-Minute Calming Breath ----------------- */}
-      <section className="cey-breathing-strip">
-        <div className="cey-breathing-left">
-          <span className="cey-breathing-badge">
-            <Icon name="wind" size={13} /> Quick Calming Rhythm
-          </span>
-          <h3 className="cey-breathing-title">1-Minute Rhythmic Breath</h3>
-          <p className="cey-breathing-desc">
-            Soothe your autonomic nervous system with the clinically proven 4-7-8 breathing technique. Inhale deeply, hold gently, and exhale fully to reset your heart rate.
-          </p>
-        </div>
-
-        <div className="cey-breathing-widget">
-          <div className={`cey-circle ${breathingActive ? `active ${breathingPhase.toLowerCase()}` : ''}`}>
-            <span className="cey-circle-phase">{breathingActive ? breathingPhase : 'Relax'}</span>
-            <span className="cey-circle-sec">{breathingActive ? `${breathingSeconds}s` : '4-7-8'}</span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <button
-              type="button"
-              className={`btn btn-sm ${breathingActive ? 'btn-soft' : 'btn-primary'}`}
-              onClick={() => setBreathingActive(!breathingActive)}
-              style={{ padding: '8px 18px', fontSize: '13px' }}
-            >
-              <Icon name={breathingActive ? 'pause' : 'play'} size={14} />
-              {breathingActive ? 'Pause Breath' : 'Start Cycle'}
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              onClick={() => navigate('/resources')}
-              style={{ padding: '6px 14px', fontSize: '12px' }}
-            >
-              Full Audio Guide &rarr;
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* ----------------- 6. Institutional Emergency Crisis Helplines Panel ----------------- */}
-      <section className="cey-helpline-panel">
-        <div className="cey-helpline-copy">
-          <Icon name="phone" size={20} style={{ color: 'var(--primary)' }} />
+        {/* ----------------- 3. Core Clinical & Emotional Services (Horizontal Row) ----------------- */}
+        <div className="cey-section-head">
           <div>
-            <strong>24/7 National Emergency &amp; Crisis Support Lines</strong>
-            <div style={{ fontSize: '12px', color: 'var(--ink-3)', marginTop: 2 }}>
-              Immediate, confidential assistance across Sri Lanka. Free toll-free access from any mobile or landline.
+            <h2 className="cey-section-title">Core Wellbeing Services</h2>
+            <p className="cey-section-sub">Evidence-based assessment, conversational support, and professional counseling.</p>
+          </div>
+        </div>
+
+        <div className="cey-row-grid">
+          {/* Card 1: Daily Mood Tracker & Check-in */}
+          <button
+            type="button"
+            className="cey-card"
+            onClick={() => navigate('/mood')}
+          >
+            <div className="cey-card-top">
+              <span className="cey-card-icon"><Icon name="smile" size={24} /></span>
+              <span className="cey-card-badge">Daily Pulse</span>
+            </div>
+            <h3 className="cey-card-title">Mood Tracker &amp; Assessment</h3>
+            <p className="cey-card-desc">
+              Log daily emotional states, track weekly trends, and access personalized coping activities tailored to your mood.
+            </p>
+            <div className="cey-card-footer">
+              <span>Open Tracker</span>
+              <Icon name="arrowRight" size={16} />
+            </div>
+          </button>
+
+          {/* Card 2: Talk to Aura AI */}
+          <button
+            type="button"
+            className="cey-card"
+            onClick={() => navigate('/chat')}
+          >
+            <div className="cey-card-top">
+              <span className="cey-card-icon"><Icon name="feather" size={24} /></span>
+              <span className="cey-card-badge">24/7 AI Companion</span>
+            </div>
+            <h3 className="cey-card-title">Talk to Aura AI</h3>
+            <p className="cey-card-desc">
+              Empathetic, confidential conversational listener available day and night to help process stress, anxiety, or study pressure.
+            </p>
+            <div className="cey-card-footer">
+              <span>Start Chat</span>
+              <Icon name="arrowRight" size={16} />
+            </div>
+          </button>
+
+          {/* Card 3: Professional Counseling */}
+          <button
+            type="button"
+            className="cey-card"
+            onClick={() => navigate('/booking')}
+          >
+            <div className="cey-card-top">
+              <span className="cey-card-icon"><Icon name="calendar" size={24} /></span>
+              <span className="cey-card-badge">1-on-1 Sessions</span>
+            </div>
+            <h3 className="cey-card-title">Professional Counseling</h3>
+            <p className="cey-card-desc">
+              Schedule private, free 1-on-1 consultations with certified university counselors and psychologists in person or virtually.
+            </p>
+            <div className="cey-card-footer">
+              <span>Book Appointment</span>
+              <Icon name="arrowRight" size={16} />
+            </div>
+          </button>
+        </div>
+
+        {/* ----------------- 4. Coping Interventions & Community (Horizontal Row) ----------------- */}
+        <div className="cey-section-head">
+          <div>
+            <h2 className="cey-section-title">Therapeutic Coping &amp; Community</h2>
+            <p className="cey-section-sub">Interactive grounding tools, distress tolerance exercises, and anonymous peer sharing.</p>
+          </div>
+        </div>
+
+        <div className="cey-row-grid">
+          {/* Card 4: Relaxation Games */}
+          <button
+            type="button"
+            className="cey-card"
+            onClick={() => navigate('/mood', { state: { tab: 'log', scrollTo: 'sec-3d' } })}
+          >
+            <div className="cey-card-top">
+              <span className="cey-card-icon"><Icon name="award" size={24} /></span>
+              <span className="cey-card-badge">65+ In-App Games</span>
+            </div>
+            <h3 className="cey-card-title">Relaxing Games &amp; 3D</h3>
+            <p className="cey-card-desc">
+              Play Pop-It fidgets, Zen Sand Garden, Water Color Sort, and explore interactive 3D WebGL sensory grounding environments.
+            </p>
+            <div className="cey-card-footer">
+              <span>Launch Games</span>
+              <Icon name="arrowRight" size={16} />
+            </div>
+          </button>
+
+          {/* Card 5: Therapeutic Exercise Library */}
+          <button
+            type="button"
+            className="cey-card"
+            onClick={() => navigate('/mood', { state: { tab: 'log', scrollTo: 'sec-library' } })}
+          >
+            <div className="cey-card-top">
+              <span className="cey-card-icon"><Icon name="compass" size={24} /></span>
+              <span className="cey-card-badge">Evidence-Based</span>
+            </div>
+            <h3 className="cey-card-title">Therapeutic Exercises</h3>
+            <p className="cey-card-desc">
+              Access evidence-based sensory grounding techniques, guided breathing routines, and mindful reframing exercises.
+            </p>
+            <div className="cey-card-footer">
+              <span>Browse Library</span>
+              <Icon name="arrowRight" size={16} />
+            </div>
+          </button>
+
+          {/* Card 6: Anonymous Peer Space */}
+          <button
+            type="button"
+            className="cey-card"
+            onClick={() => navigate('/anonymous-chat')}
+          >
+            <div className="cey-card-top">
+              <span className="cey-card-icon"><Icon name="users" size={24} /></span>
+              <span className="cey-card-badge">Safe Alias</span>
+            </div>
+            <h3 className="cey-card-title">Anonymous Peer Space</h3>
+            <p className="cey-card-desc">
+              Share student challenges and find mutual encouragement with peers safely under an encrypted, privacy-first alias.
+            </p>
+            <div className="cey-card-footer">
+              <span>Join Peer Space</span>
+              <Icon name="arrowRight" size={16} />
+            </div>
+          </button>
+        </div>
+
+        {/* ----------------- 5. Full-Width Interactive 1-Minute Calming Breath ----------------- */}
+        <section className="cey-breathing-strip">
+          <div className="cey-breathing-left">
+            <span className="cey-breathing-badge">
+              <Icon name="wind" size={13} /> Quick Calming Rhythm
+            </span>
+            <h3 className="cey-breathing-title">1-Minute Rhythmic Breath</h3>
+            <p className="cey-breathing-desc">
+              Soothe your autonomic nervous system with the clinically proven 4-7-8 breathing technique. Inhale deeply, hold gently, and exhale fully to reset your heart rate.
+            </p>
+          </div>
+
+          <div className="cey-breathing-widget">
+            <div className={`cey-circle ${breathingActive ? `active ${breathingPhase.toLowerCase()}` : ''}`}>
+              <span className="cey-circle-phase">{breathingActive ? breathingPhase : 'Relax'}</span>
+              <span className="cey-circle-sec">{breathingActive ? `${breathingSeconds}s` : '4-7-8'}</span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <button
+                type="button"
+                className={`btn btn-sm ${breathingActive ? 'btn-soft' : 'btn-primary'}`}
+                onClick={() => {
+                  if (breathingActive) {
+                    setBreathingActive(false)
+                    setBreathingPhase('Inhale')
+                    setBreathingSeconds(4)
+                  } else {
+                    setBreathingActive(true)
+                  }
+                }}
+                style={{ padding: '8px 18px', fontSize: '13px' }}
+              >
+                <Icon name={breathingActive ? 'pause' : 'play'} size={14} />
+                {breathingActive ? 'Pause Breath' : 'Start Cycle'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => navigate('/resources')}
+                style={{ padding: '6px 14px', fontSize: '12px' }}
+              >
+                Full Audio Guide &rarr;
+              </button>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="cey-helpline-badges">
-          <a href="tel:1926" className="cey-helpline-link" title="National Mental Health Helpline (NIMH)">
-            <Icon name="phone" size={12} /> 1926 NIMH Mental Health
-          </a>
-          <a href="tel:1990" className="cey-helpline-link" title="Suwaseriya National Emergency Ambulance Service">
-            1990 Emergency Ambulance
-          </a>
-          <a href="tel:1333" className="cey-helpline-link" title="CCCline 24/7 Crisis & Emotional Counseling">
-            1333 CCCline Counseling
-          </a>
-        </div>
-      </section>
+        {/* ----------------- 6. Institutional Emergency Crisis Helplines Panel ----------------- */}
+        <section className="cey-helpline-panel">
+          <div className="cey-helpline-copy">
+            <Icon name="phone" size={20} style={{ color: 'var(--primary)' }} />
+            <div>
+              <strong>24/7 National Emergency &amp; Crisis Support Lines</strong>
+              <div style={{ fontSize: '12px', color: 'var(--ink-3)', marginTop: 2 }}>
+                Immediate, confidential assistance across Sri Lanka. Free toll-free access from any mobile or landline.
+              </div>
+            </div>
+          </div>
+
+          <div className="cey-helpline-badges">
+            <a href="tel:1926" className="cey-helpline-link" title="National Mental Health Helpline (NIMH)">
+              <Icon name="phone" size={12} /> 1926 NIMH Mental Health
+            </a>
+            <a href="tel:1990" className="cey-helpline-link" title="Suwaseriya National Emergency Ambulance Service">
+              1990 Emergency Ambulance
+            </a>
+            <a href="tel:1333" className="cey-helpline-link" title="CCCline 24/7 Crisis & Emotional Counseling">
+              1333 CCCline Counseling
+            </a>
+          </div>
+        </section>
       </div>
     </div>
   )

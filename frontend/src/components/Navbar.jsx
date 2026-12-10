@@ -7,7 +7,10 @@ import Icon from './ui/Icon'
 import { Logo } from './ui/Brand'
 
 const getFormattedDate = () =>
-  new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  new Date().toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })
+
+const getCompactDate = () =>
+  new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 /**
  * MindSpace Professional Horizontal Navigation Bar & Header
@@ -16,13 +19,22 @@ const getFormattedDate = () =>
  * - Zero desktop sidebars.
  * - Clean, responsive mobile drawer & bottom quick tabbar for mobile devices.
  */
+const readStoredUser = () => {
+  try {
+    const raw = localStorage.getItem('user')
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
 export default function Navbar() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState(readStoredUser)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [profilePhoto, setProfilePhoto] = useState('')
+  const [profilePhoto, setProfilePhoto] = useState(() => readStoredUser()?.profilePhoto || '')
   const [uploading, setUploading] = useState(false)
   const [message, setMessage] = useState({ text: '', type: '' })
 
@@ -40,28 +52,18 @@ export default function Navbar() {
   const notifRef = useRef(null)
   const token = localStorage.getItem('token')
 
-  // Load user from localStorage
+  // Close menus on browser history navigation (back/forward)
   useEffect(() => {
-    const savedUser = localStorage.getItem('user')
-    if (savedUser) {
-      try {
-        const parsed = JSON.parse(savedUser)
-        setUser(parsed)
-        setProfilePhoto(parsed.profilePhoto || '')
-      } catch { /* ignore corrupt value */ }
-    } else {
-      setUser(null)
+    const handlePopState = () => {
+      setActiveDropdown(null)
+      setMobileDrawerOpen(false)
+      setShowNotifications(false)
     }
-  }, [isModalOpen, location.pathname])
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
-  // Close menus on route change
-  useEffect(() => {
-    setActiveDropdown(null)
-    setMobileDrawerOpen(false)
-    setShowNotifications(false)
-  }, [location.pathname])
-
-  // Click outside to close dropdowns & popovers
+  // Click outside or Escape key to close dropdowns, popovers, & drawer
   useEffect(() => {
     function handleClickOutside(event) {
       if (navRef.current && !navRef.current.contains(event.target)) {
@@ -71,8 +73,19 @@ export default function Navbar() {
         setShowNotifications(false)
       }
     }
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setActiveDropdown(null)
+        setShowNotifications(false)
+        setMobileDrawerOpen(false)
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [])
 
   // Listen for mobile nav open requests from other components
@@ -82,26 +95,28 @@ export default function Navbar() {
     return () => window.removeEventListener('open-mobile-nav', handleOpenMobileNav)
   }, [])
 
-  // Fetch announcements
+  // Fetch announcements asynchronously inside effect
   useEffect(() => {
-    if (token) fetchAnnouncements()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
-
-  const fetchAnnouncements = async () => {
-    try {
-      const res = await axios.get(`${API_URL}/api/announcements`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-      setAnnouncements(res.data)
-      if (res.data.length > 0) {
-        const lastSeenId = localStorage.getItem('lastSeenAnnouncementId')
-        if (lastSeenId !== res.data[0]._id) setHasNewNotifications(true)
+    if (!token) return
+    let cancelled = false
+    const loadAnnouncements = async () => {
+      try {
+        const res = await axios.get(`${API_URL}/api/announcements`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        if (cancelled) return
+        setAnnouncements(res.data)
+        if (res.data.length > 0) {
+          const lastSeenId = localStorage.getItem('lastSeenAnnouncementId')
+          if (lastSeenId !== res.data[0]._id) setHasNewNotifications(true)
+        }
+      } catch (err) {
+        console.error('Error fetching announcements in Navbar:', err)
       }
-    } catch (err) {
-      console.error('Error fetching announcements in Navbar:', err)
     }
-  }
+    loadAnnouncements()
+    return () => { cancelled = true }
+  }, [token])
 
   const markAllAsRead = () => {
     if (announcements.length > 0) {
@@ -189,23 +204,25 @@ export default function Navbar() {
     <>
       <style>{`
         /* =========================================================================
-           MindSpace Professional Horizontal Header & Navbar
-           Inspired by clean, high-quality institutional corporate portals (CEYPETCO)
+           MindSpace Calming Institutional Header & Responsive Navigation Bar
            ========================================================================= */
         .ms-nav-wrapper {
           position: sticky;
           top: 0;
           z-index: 1000;
           width: 100%;
-          background: var(--surface);
+          max-width: 100%;
+          background: color-mix(in srgb, var(--surface) 95%, transparent);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
           border-bottom: 1px solid var(--line);
-          box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+          box-shadow: var(--shadow-xs);
           transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
-        /* 1. Institutional Pre-Header Utility Bar */
+        /* 1. Supportive Crisis & Date Pre-Header Strip */
         .ms-utility-bar {
-          background: color-mix(in srgb, var(--surface) 88%, var(--primary-soft));
+          background: color-mix(in srgb, var(--surface-2) 80%, var(--primary-soft));
           border-bottom: 1px solid var(--line);
           font-size: 12px;
           color: var(--ink-2);
@@ -213,74 +230,110 @@ export default function Navbar() {
           width: 100%;
         }
         .ms-utility-inner {
-          max-width: 1240px;
+          max-width: var(--page-max);
+          width: 100%;
+          box-sizing: border-box;
           margin: 0 auto;
           padding: 0 24px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 16px;
+          gap: 12px;
           flex-wrap: wrap;
         }
         .ms-utility-left {
           display: flex;
           align-items: center;
-          gap: 14px;
-          font-weight: 550;
+          gap: 10px;
+          flex-wrap: wrap;
+          min-width: 0;
         }
         .ms-utility-portal-tag {
           display: inline-flex;
           align-items: center;
           gap: 5px;
-          color: var(--primary);
+          color: var(--primary-ink);
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          font-size: 10.5px;
+          font-size: 11.5px;
+          letter-spacing: 0.02em;
+        }
+        .ms-utility-sep {
+          color: var(--ink-4);
+          font-size: 10px;
+        }
+        .ms-utility-helplines {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
         }
         .ms-utility-helpline-link {
           display: inline-flex;
           align-items: center;
-          gap: 4px;
-          color: var(--danger);
+          gap: 5px;
+          padding: 2px 10px;
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--surface) 88%, var(--danger-soft));
+          border: 1px solid color-mix(in srgb, var(--danger) 24%, var(--line));
+          color: var(--danger-ink);
+          font-size: 11.5px;
           font-weight: 700;
           text-decoration: none;
-          transition: color 0.15s ease;
+          white-space: nowrap;
+          transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+        .ms-utility-helpline-link--neutral {
+          background: var(--surface);
+          border-color: var(--line-strong);
+          color: var(--ink-2);
         }
         .ms-utility-helpline-link:hover {
-          text-decoration: underline;
+          background: var(--danger-soft);
+          border-color: var(--danger);
+          text-decoration: none;
+        }
+        .ms-utility-helpline-link--neutral:hover {
+          background: var(--primary-faint);
+          border-color: var(--primary);
+          color: var(--primary-ink);
         }
         .ms-utility-right {
           display: flex;
           align-items: center;
-          gap: 16px;
-          font-weight: 550;
+          gap: 6px;
+          font-weight: 600;
+          font-size: 11.5px;
           color: var(--ink-3);
+          white-space: nowrap;
         }
+        .ms-date-compact { display: none; }
 
         /* 2. Main Horizontal Navigation Header */
         .ms-main-nav {
-          max-width: 1240px;
+          max-width: var(--page-max);
+          width: 100%;
+          box-sizing: border-box;
           margin: 0 auto;
           padding: 0 24px;
-          height: 74px;
+          height: 68px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 20px;
+          gap: 16px;
         }
 
         /* Brand Section (Left) */
         .ms-brand-link {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 10px;
           text-decoration: none;
           cursor: pointer;
           border: none;
           background: transparent;
-          padding: 0;
+          padding: 4px 0;
           flex-shrink: 0;
+          border-radius: 12px;
         }
         .ms-brand-text {
           display: flex;
@@ -289,16 +342,16 @@ export default function Navbar() {
         }
         .ms-brand-name {
           font-family: var(--font-display);
-          font-size: 24px;
+          font-size: 21px;
           font-weight: 800;
           color: var(--ink);
           line-height: 1.1;
           letter-spacing: -0.02em;
         }
         .ms-brand-tag {
-          font-size: 10px;
-          font-weight: 750;
-          letter-spacing: 0.12em;
+          font-size: 9.5px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
           color: var(--primary);
           text-transform: uppercase;
           margin-top: 2px;
@@ -308,7 +361,10 @@ export default function Navbar() {
         .ms-menu-links {
           display: flex;
           align-items: center;
-          gap: 6px;
+          justify-content: center;
+          flex: 1 1 auto;
+          min-width: 0;
+          gap: 4px;
           height: 100%;
           list-style: none;
           margin: 0;
@@ -319,21 +375,22 @@ export default function Navbar() {
           height: 100%;
           display: flex;
           align-items: center;
+          flex-shrink: 0;
         }
         .ms-nav-btn {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          padding: 10px 14px;
-          border-radius: 10px;
+          padding: 9px 12px;
+          border-radius: 12px;
           border: none;
           background: transparent;
           color: var(--ink-2);
-          font-size: 14.5px;
-          font-weight: 650;
+          font-size: 14px;
+          font-weight: 600;
           cursor: pointer;
           font-family: inherit;
-          transition: all 0.18s ease;
+          transition: color 0.18s ease, background-color 0.18s ease;
           position: relative;
           text-decoration: none;
           white-space: nowrap;
@@ -344,12 +401,13 @@ export default function Navbar() {
         }
         .ms-nav-btn.is-active {
           color: var(--primary);
-          font-weight: 750;
+          font-weight: 700;
+          background: var(--primary-faint);
         }
         .ms-nav-btn.is-active::after {
           content: '';
           position: absolute;
-          bottom: 0px;
+          bottom: -1px;
           left: 14px;
           right: 14px;
           height: 3px;
@@ -357,9 +415,10 @@ export default function Navbar() {
           background: var(--primary);
         }
         .ms-chevron {
-          font-size: 10px;
+          display: inline-flex;
+          align-items: center;
           transition: transform 0.2s ease;
-          opacity: 0.6;
+          opacity: 0.65;
         }
         .ms-nav-item-wrap.is-open .ms-chevron {
           transform: rotate(180deg);
@@ -369,14 +428,14 @@ export default function Navbar() {
         /* Dropdown Popover */
         .ms-dropdown-pane {
           position: absolute;
-          top: calc(100% - 6px);
+          top: calc(100% - 4px);
           left: 0;
-          min-width: 290px;
+          min-width: 280px;
           padding: 8px;
-          border-radius: 18px;
+          border-radius: 16px;
           background: var(--surface);
           border: 1px solid var(--line);
-          box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.12);
+          box-shadow: var(--shadow-lg);
           display: flex;
           flex-direction: column;
           gap: 4px;
@@ -391,7 +450,7 @@ export default function Navbar() {
           display: flex;
           align-items: center;
           gap: 12px;
-          padding: 10px 14px;
+          padding: 10px 12px;
           border-radius: 12px;
           border: none;
           background: transparent;
@@ -403,8 +462,8 @@ export default function Navbar() {
           box-sizing: border-box;
         }
         .ms-dropdown-item:hover {
-          background: var(--primary-soft);
-          transform: translateX(3px);
+          background: var(--primary-faint);
+          transform: translateX(2px);
         }
         .ms-dropdown-item-icon {
           width: 34px;
@@ -412,23 +471,22 @@ export default function Navbar() {
           border-radius: 10px;
           display: grid;
           place-items: center;
-          background: var(--surface-2);
+          background: var(--primary-soft);
           color: var(--primary);
           flex-shrink: 0;
-          border: 1px solid var(--line);
         }
         .ms-dropdown-item:hover .ms-dropdown-item-icon {
-          background: var(--surface);
-          color: var(--primary-ink);
+          background: var(--primary-fill);
+          color: var(--on-primary);
         }
         .ms-dropdown-item-title {
           font-size: 13.5px;
-          font-weight: 750;
+          font-weight: 700;
           color: var(--ink);
           margin-bottom: 2px;
         }
         .ms-dropdown-item-desc {
-          font-size: 11.5px;
+          font-size: 12px;
           color: var(--ink-3);
           margin: 0;
           line-height: 1.35;
@@ -438,43 +496,45 @@ export default function Navbar() {
         .ms-nav-right {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 8px;
           flex-shrink: 0;
         }
         .ms-user-trigger {
           display: flex;
           align-items: center;
-          gap: 10px;
-          padding: 6px 12px 6px 6px;
+          gap: 8px;
+          padding: 4px 10px 4px 4px;
           border-radius: 999px;
           border: 1px solid var(--line);
           background: var(--surface-2);
           cursor: pointer;
           font-family: inherit;
-          transition: all 0.18s ease;
+          max-width: 215px;
+          transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
         }
         .ms-user-trigger:hover {
           border-color: var(--primary);
           background: var(--surface);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+          box-shadow: var(--shadow-xs);
         }
         .ms-user-name {
-          font-size: 13.5px;
+          font-size: 13px;
           font-weight: 700;
           color: var(--ink);
-          max-width: 110px;
+          max-width: 92px;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
         .ms-user-role-badge {
           font-size: 10px;
-          font-weight: 750;
+          font-weight: 700;
           padding: 2px 7px;
           border-radius: 999px;
           background: var(--primary-soft);
-          color: var(--primary);
+          color: var(--primary-ink);
           text-transform: capitalize;
+          white-space: nowrap;
         }
 
         /* User Profile Dropdown */
@@ -483,11 +543,12 @@ export default function Navbar() {
           top: calc(100% + 8px);
           right: 0;
           width: 240px;
+          max-width: calc(100vw - 24px);
           padding: 10px;
-          border-radius: 18px;
+          border-radius: 16px;
           background: var(--surface);
           border: 1px solid var(--line);
-          box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.14);
+          box-shadow: var(--shadow-lg);
           z-index: 100;
           display: flex;
           flex-direction: column;
@@ -510,13 +571,13 @@ export default function Navbar() {
         .ms-notif-popover {
           position: absolute;
           top: calc(100% + 10px);
-          right: -40px;
+          right: 0;
           width: 320px;
-          max-width: 90vw;
-          border-radius: 20px;
+          max-width: calc(100vw - 24px);
+          border-radius: 18px;
           background: var(--surface);
           border: 1px solid var(--line);
-          box-shadow: 0 20px 40px -4px rgba(0, 0, 0, 0.18);
+          box-shadow: var(--shadow-lg);
           z-index: 1000;
           overflow: hidden;
           animation: msDropdownFade 0.2s cubic-bezier(0.2, 0, 0, 1);
@@ -526,47 +587,101 @@ export default function Navbar() {
         .ms-desktop-only { display: flex; }
         .ms-mobile-only { display: none; }
 
-        @media (max-width: 1024px) {
+        @media (max-width: 1180px) {
+          .ms-main-nav {
+            padding: 0 18px;
+            gap: 10px;
+          }
+          .ms-nav-btn {
+            padding: 8px 9px;
+            font-size: 13.5px;
+            gap: 5px;
+          }
+          .ms-user-role-badge {
+            display: none;
+          }
+          .ms-user-name {
+            max-width: 80px;
+          }
+        }
+
+        @media (max-width: 1023px) {
           .ms-desktop-only { display: none !important; }
           .ms-mobile-only { display: flex !important; }
-          .ms-utility-bar { display: none; }
+          .ms-utility-inner {
+            padding: 0 16px;
+          }
+          .ms-utility-portal-tag { display: none; }
+          .ms-utility-sep--portal { display: none; }
           .ms-main-nav {
-            height: 64px;
+            height: 62px;
             padding: 0 16px;
           }
         }
 
+        @media (max-width: 640px) {
+          .ms-utility-bar {
+            padding: 5px 0;
+          }
+          .ms-utility-inner {
+            padding: 0 12px;
+            gap: 6px;
+          }
+          .ms-date-full { display: none; }
+          .ms-date-compact { display: inline; }
+          .ms-notif-popover {
+            position: fixed;
+            top: 98px;
+            right: 12px;
+            left: 12px;
+            width: auto;
+          }
+        }
+
         @media (max-width: 480px) {
-          .ms-brand-name { font-size: 20px; }
-          .ms-main-nav { padding: 0 12px; }
+          .ms-brand-name { font-size: 19px; }
+          .ms-main-nav { padding: 0 12px; gap: 8px; }
+          .ms-nav-right { gap: 4px; }
         }
 
         @media (max-width: 380px) {
           .ms-brand-tag { display: none; }
+          .ms-brand-name { font-size: 18px; }
+          .ms-nav-right .icon-btn { width: 36px; height: 36px; }
+          .ms-utility-helpline-link {
+            font-size: 10.5px;
+            padding: 2px 7px;
+          }
+          .ms-utility-right {
+            font-size: 10.5px;
+          }
         }
       `}</style>
 
       {/* ---------------- Main Persistent Horizontal Header ---------------- */}
       <div className="ms-nav-wrapper" ref={navRef}>
-        {/* Top Institutional Pre-Header Strip */}
-        <div className="ms-utility-bar ms-desktop-only">
+        {/* Top Supportive Crisis & Date Pre-Header Strip */}
+        <div className="ms-utility-bar" role="region" aria-label="Emergency support contacts">
           <div className="ms-utility-inner">
             <div className="ms-utility-left">
               <span className="ms-utility-portal-tag">
-                <Icon name="shield" size={13} /> Sri Lanka Student Mental Health System
+                <Icon name="shield" size={13} /> Sri Lanka Student Mental Health Support
               </span>
-              <span>•</span>
-              <a href="tel:1926" className="ms-utility-helpline-link" title="National Mental Health Helpline">
-                <Icon name="phone" size={12} /> 24/7 Crisis Helpline: 1926 (NIMH)
-              </a>
-              <span>•</span>
-              <a href="tel:1990" className="ms-utility-helpline-link" style={{ color: 'var(--ink-2)' }} title="Emergency Ambulance Care">
-                Ambulance: 1990
-              </a>
+              <span className="ms-utility-sep ms-utility-sep--portal" aria-hidden="true">•</span>
+              <div className="ms-utility-helplines">
+                <a href="tel:1926" className="ms-utility-helpline-link" title="Call National Mental Health Helpline 1926">
+                  <Icon name="phone" size={11} /> 24/7 Crisis: 1926
+                </a>
+                <a href="tel:1990" className="ms-utility-helpline-link ms-utility-helpline-link--neutral" title="Call Suwaseriya Emergency Ambulance 1990">
+                  Ambulance: 1990
+                </a>
+              </div>
             </div>
 
             <div className="ms-utility-right">
-              <span>{getFormattedDate()}</span>
+              <Icon name="calendar" size={12} />
+              <span className="ms-date-full">{getFormattedDate()}</span>
+              <span className="ms-date-compact">{getCompactDate()}</span>
             </div>
           </div>
         </div>
@@ -574,11 +689,11 @@ export default function Navbar() {
         {/* Primary Horizontal Navbar */}
         <nav className="ms-main-nav" aria-label="Main Navigation">
           {/* Brand Logo (Left) */}
-          <button className="ms-brand-link" onClick={() => go('/dashboard')} aria-label="MindSpace Home">
-            <Logo size={40} />
+          <button type="button" className="ms-brand-link" onClick={() => go('/dashboard')} aria-label="MindSpace Home">
+            <Logo size={38} />
             <div className="ms-brand-text">
               <span className="ms-brand-name">MindSpace</span>
-              <span className="ms-brand-tag">STUDENT WELLBEING PORTAL</span>
+              <span className="ms-brand-tag">STUDENT WELLBEING</span>
             </div>
           </button>
 
@@ -589,51 +704,53 @@ export default function Navbar() {
               <button
                 type="button"
                 className={`ms-nav-btn ${path === '/dashboard' ? 'is-active' : ''}`}
+                aria-current={path === '/dashboard' ? 'page' : undefined}
                 onClick={() => go('/dashboard')}
               >
-                <Icon name="home" size={16} />
+                <Icon name="home" size={15} />
                 <span>Home</span>
               </button>
             </li>
 
-            {/* 2. Mood & Assessment Dropdown */}
+            {/* 2. Mood Dropdown */}
             <li className={`ms-nav-item-wrap ${activeDropdown === 'mood' ? 'is-open' : ''}`}>
               <button
                 type="button"
-                className={`ms-nav-btn ${path === '/mood' ? 'is-active' : ''}`}
+                className={`ms-nav-btn ${path === '/mood' && !location.state?.scrollTo ? 'is-active' : ''}`}
                 onClick={() => setActiveDropdown(activeDropdown === 'mood' ? null : 'mood')}
                 onMouseEnter={() => setActiveDropdown('mood')}
                 aria-expanded={activeDropdown === 'mood'}
+                aria-haspopup="menu"
               >
-                <Icon name="smile" size={16} />
-                <span>Mood &amp; Check-in</span>
-                <span className="ms-chevron">▼</span>
+                <Icon name="smile" size={15} />
+                <span>Mood</span>
+                <span className="ms-chevron" aria-hidden="true"><Icon name="chevronDown" size={13} /></span>
               </button>
 
               {activeDropdown === 'mood' && (
-                <div className="ms-dropdown-pane" onMouseLeave={() => setActiveDropdown(null)}>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/mood')}>
+                <div className="ms-dropdown-pane" role="menu" onMouseLeave={() => setActiveDropdown(null)}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/mood')}>
                     <span className="ms-dropdown-item-icon"><Icon name="smile" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">Mood Tracker &amp; Pulse</div>
                       <p className="ms-dropdown-item-desc">Log your daily mood and receive coping suggestions</p>
                     </div>
                   </button>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'log', scrollTo: 'sec-assessment' })}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'log', scrollTo: 'sec-assessment' })}>
                     <span className="ms-dropdown-item-icon"><Icon name="activity" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">Wellbeing Assessment</div>
                       <p className="ms-dropdown-item-desc">2-minute clinical reflection and trigger check-in</p>
                     </div>
                   </button>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'log', openFaceScanner: true, scrollTo: 'sec-assessment' })}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'log', openFaceScanner: true, scrollTo: 'sec-assessment' })}>
                     <span className="ms-dropdown-item-icon"><Icon name="camera" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">Facial AI Emotion Scanner</div>
                       <p className="ms-dropdown-item-desc">Real-time camera emotion and expression analysis</p>
                     </div>
                   </button>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'analytics' })}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'analytics' })}>
                     <span className="ms-dropdown-item-icon"><Icon name="trending" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">Mood Trends &amp; Patterns</div>
@@ -644,7 +761,7 @@ export default function Navbar() {
               )}
             </li>
 
-            {/* 3. Therapeutic Coping Dropdown */}
+            {/* 3. Coping Dropdown */}
             <li className={`ms-nav-item-wrap ${activeDropdown === 'coping' ? 'is-open' : ''}`}>
               <button
                 type="button"
@@ -652,29 +769,30 @@ export default function Navbar() {
                 onClick={() => setActiveDropdown(activeDropdown === 'coping' ? null : 'coping')}
                 onMouseEnter={() => setActiveDropdown('coping')}
                 aria-expanded={activeDropdown === 'coping'}
+                aria-haspopup="menu"
               >
-                <Icon name="award" size={16} />
-                <span>Therapeutic Coping</span>
-                <span className="ms-chevron">▼</span>
+                <Icon name="award" size={15} />
+                <span>Coping</span>
+                <span className="ms-chevron" aria-hidden="true"><Icon name="chevronDown" size={13} /></span>
               </button>
 
               {activeDropdown === 'coping' && (
-                <div className="ms-dropdown-pane" onMouseLeave={() => setActiveDropdown(null)}>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'log', scrollTo: 'sec-3d' })}>
+                <div className="ms-dropdown-pane" role="menu" onMouseLeave={() => setActiveDropdown(null)}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'log', scrollTo: 'sec-3d' })}>
                     <span className="ms-dropdown-item-icon"><Icon name="award" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">65+ Relaxing Coping Games</div>
                       <p className="ms-dropdown-item-desc">Self-hosted Pop-It, Zen Sand Garden &amp; 3D worlds</p>
                     </div>
                   </button>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'log', scrollTo: 'sec-library' })}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'log', scrollTo: 'sec-library' })}>
                     <span className="ms-dropdown-item-icon"><Icon name="compass" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">Exercise Library</div>
                       <p className="ms-dropdown-item-desc">Box breathing, grounding and somatic exercises</p>
                     </div>
                   </button>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'music' })}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/mood', { tab: 'music' })}>
                     <span className="ms-dropdown-item-icon"><Icon name="headphones" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">Nature Soundscapes</div>
@@ -685,7 +803,7 @@ export default function Navbar() {
               )}
             </li>
 
-            {/* 4. Counseling & Support Dropdown */}
+            {/* 4. Support Dropdown */}
             <li className={`ms-nav-item-wrap ${activeDropdown === 'support' ? 'is-open' : ''}`}>
               <button
                 type="button"
@@ -693,29 +811,30 @@ export default function Navbar() {
                 onClick={() => setActiveDropdown(activeDropdown === 'support' ? null : 'support')}
                 onMouseEnter={() => setActiveDropdown('support')}
                 aria-expanded={activeDropdown === 'support'}
+                aria-haspopup="menu"
               >
-                <Icon name="heart" size={16} />
-                <span>Counseling &amp; Support</span>
-                <span className="ms-chevron">▼</span>
+                <Icon name="heart" size={15} />
+                <span>Support</span>
+                <span className="ms-chevron" aria-hidden="true"><Icon name="chevronDown" size={13} /></span>
               </button>
 
               {activeDropdown === 'support' && (
-                <div className="ms-dropdown-pane" onMouseLeave={() => setActiveDropdown(null)}>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/chat')}>
+                <div className="ms-dropdown-pane" role="menu" onMouseLeave={() => setActiveDropdown(null)}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/chat')}>
                     <span className="ms-dropdown-item-icon"><Icon name="feather" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">Talk to Aura AI</div>
                       <p className="ms-dropdown-item-desc">24/7 empathetic conversational companion</p>
                     </div>
                   </button>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/booking')}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/booking')}>
                     <span className="ms-dropdown-item-icon"><Icon name="calendar" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">Book Counselor Session</div>
                       <p className="ms-dropdown-item-desc">Free confidential 1-on-1 university appointments</p>
                     </div>
                   </button>
-                  <button type="button" className="ms-dropdown-item" onClick={() => go('/anonymous-chat')}>
+                  <button type="button" role="menuitem" className="ms-dropdown-item" onClick={() => go('/anonymous-chat')}>
                     <span className="ms-dropdown-item-icon"><Icon name="users" size={18} /></span>
                     <div>
                       <div className="ms-dropdown-item-title">Anonymous Peer Space</div>
@@ -731,9 +850,10 @@ export default function Navbar() {
               <button
                 type="button"
                 className={`ms-nav-btn ${path === '/resources' ? 'is-active' : ''}`}
+                aria-current={path === '/resources' ? 'page' : undefined}
                 onClick={() => go('/resources')}
               >
-                <Icon name="book" size={16} />
+                <Icon name="book" size={15} />
                 <span>Resources</span>
               </button>
             </li>
@@ -744,10 +864,11 @@ export default function Navbar() {
                 <button
                   type="button"
                   className={`ms-nav-btn ${path === '/apply-counselor' ? 'is-active' : ''}`}
+                  aria-current={path === '/apply-counselor' ? 'page' : undefined}
                   onClick={() => go('/apply-counselor')}
                 >
-                  <Icon name="briefcase" size={16} />
-                  <span>Apply Counselor</span>
+                  <Icon name="briefcase" size={15} />
+                  <span>Apply</span>
                 </button>
               </li>
             )}
@@ -758,11 +879,12 @@ export default function Navbar() {
                 <button
                   type="button"
                   className={`ms-nav-btn ${path === '/admin' ? 'is-active' : ''}`}
+                  aria-current={path === '/admin' ? 'page' : undefined}
                   onClick={() => go('/admin')}
                   style={{ color: 'var(--danger-ink)' }}
                 >
-                  <Icon name="shield" size={16} />
-                  <span>{user.role === 'counsellor' ? 'Staff Console' : 'Admin Console'}</span>
+                  <Icon name="shield" size={15} />
+                  <span>Console</span>
                 </button>
               </li>
             )}
@@ -778,16 +900,17 @@ export default function Navbar() {
                 onClick={toggleNotifications}
                 title="System Announcements"
                 aria-label="System Announcements"
+                aria-expanded={showNotifications}
               >
-                <Icon name="bell" size={20} />
-                {hasNewNotifications && <span className="badge-dot" />}
+                <Icon name="bell" size={19} />
+                {hasNewNotifications && <span className="badge-dot" aria-label="Unread notifications" />}
               </button>
 
               {showNotifications && (
-                <div className="ms-notif-popover">
+                <div className="ms-notif-popover" role="region" aria-label="Announcements">
                   <div className="popover-head">
                     <div className="row gap-8">
-                      <strong className="serif" style={{ fontSize: 16 }}>Announcements</strong>
+                      <strong style={{ fontSize: 15, color: 'var(--ink)' }}>Announcements</strong>
                       {announcements.length > 0 && (
                         <span className="chip chip-primary" style={{ padding: '2px 8px', fontSize: 11 }}>
                           {announcements.length}
@@ -795,7 +918,7 @@ export default function Navbar() {
                       )}
                     </div>
                     {announcements.length > 0 && (
-                      <button className="btn btn-ghost btn-sm" onClick={markAllAsRead}>Mark read</button>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={markAllAsRead}>Mark read</button>
                     )}
                   </div>
                   <div className="popover-body">
@@ -831,23 +954,26 @@ export default function Navbar() {
                 className="ms-user-trigger"
                 onClick={() => setActiveDropdown(activeDropdown === 'user' ? null : 'user')}
                 aria-label="User profile and settings"
+                aria-expanded={activeDropdown === 'user'}
+                aria-haspopup="menu"
               >
                 <span className="avatar avatar-sm">
                   {user.profilePhoto ? <img src={user.profilePhoto} alt="" /> : nameInitial}
                 </span>
                 <span className="ms-user-name">{user.name}</span>
                 <span className="ms-user-role-badge">{user.role}</span>
-                <span className="ms-chevron" style={{ fontSize: 9 }}>▼</span>
+                <span className="ms-chevron" aria-hidden="true"><Icon name="chevronDown" size={13} /></span>
               </button>
 
               {activeDropdown === 'user' && (
-                <div className="ms-user-dropdown">
+                <div className="ms-user-dropdown" role="menu">
                   <div className="ms-user-header">
                     <strong style={{ fontSize: 13, color: 'var(--ink)' }}>{user.name}</strong>
                     <div className="ms-user-email">{user.email}</div>
                   </div>
                   <button
                     type="button"
+                    role="menuitem"
                     className="btn btn-ghost btn-sm"
                     style={{ justifyContent: 'flex-start', padding: '8px 10px' }}
                     onClick={() => { setActiveDropdown(null); setIsModalOpen(true); }}
@@ -856,6 +982,7 @@ export default function Navbar() {
                   </button>
                   <button
                     type="button"
+                    role="menuitem"
                     className="btn btn-danger-soft btn-sm"
                     style={{ justifyContent: 'flex-start', padding: '8px 10px', marginTop: 4 }}
                     onClick={handleLogout}
@@ -872,6 +999,7 @@ export default function Navbar() {
               className="icon-btn ms-mobile-only"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Open Navigation Menu"
+              aria-expanded={mobileDrawerOpen}
             >
               <Icon name="menu" size={22} />
             </button>
